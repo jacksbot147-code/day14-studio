@@ -38,7 +38,7 @@ export default function IntakePage({
       <CanvasField />
       <Nav linkBase="/" />
 
-      <main className="cin-detail">
+      <main id="main" className="cin-detail">
         <header className="cin-detail-hero">
           <Reveal as="div" className="cin-kicker">
             Intake · {sku ? `${sku.toUpperCase()} tier` : "Day14"}

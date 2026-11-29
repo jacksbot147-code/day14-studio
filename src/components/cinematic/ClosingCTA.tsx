@@ -31,7 +31,7 @@ export function ClosingCTA() {
 
       <Reveal className="cin-close-cta" delayStep={1}>
         <a
-          className="cin-btn cin-btn-solid"
+          className="cin-btn cin-btn-glow"
           href={SITE.bookingUrl}
           target="_blank"
           rel="noopener noreferrer"

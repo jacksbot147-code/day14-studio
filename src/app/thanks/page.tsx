@@ -84,7 +84,7 @@ export default function ThanksPage({
       <CanvasField />
       <Nav linkBase="/" />
 
-      <main className="cin-detail">
+      <main id="main" className="cin-detail">
         <header className="cin-detail-hero">
           <Reveal as="div" className="cin-kicker">
             ● Deposit confirmed

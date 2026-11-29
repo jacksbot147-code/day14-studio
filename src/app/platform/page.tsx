@@ -24,7 +24,7 @@ export default function PlatformIndexPage() {
     <div className="cinematic" id="top">
       <CanvasField />
       <Nav linkBase="/" />
-      <main>
+      <main id="main">
         <Capabilities />
       </main>
       <SiteFooter />

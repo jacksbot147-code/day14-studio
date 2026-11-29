@@ -1,37 +1,18 @@
 "use client";
 
 /**
- * cinematic/Hero — the above-the-fold + the "build it yourself" moment.
+ * cinematic/Hero — first screen.
  *
- * Two parts, one shared client component (so the headline and the dashboard
- * morph together):
- *   1. The hero header — status pill, line-by-line headline with a business-type
- *      word-cycle, lead copy, the "build your site" input row, and a scroll cue.
- *      Scroll-tell: the header dissolves + lifts as you scroll (first viewport).
- *   2. The buildout — an admin-dashboard panel that ASSEMBLES (frame slides up,
- *      tiles snap in staggered) the first time it scrolls into view.
- *
- * The wow: type a business name + trade + city and hit "Build it" — the headline
- * rewrites to "Meet {Business}" and the dashboard relabels itself around the
- * operator. The page builds itself in front of them, which is literally what
- * Day14 does.
- *
- * CLS-safe word-cycle (single inline-grid cell). Reduced-motion: everything
- * resolves instantly (see cinematic.css guards). The single <h1> lives here.
+ * The photograph is the first paint (next/image, priority). The headline is
+ * in the HTML, not parked off-screen until an animation finishes. One accent
+ * action: book the 15-minute call. The name/trade/city builder sits in the
+ * next section so it doesn't compete with that action.
  */
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import Image from "next/image";
 import { prefersReducedMotion } from "./motion";
 import { encodePreview } from "@/lib/preview";
-
-const WORDS = [
-  "pool route",
-  "lawn crew",
-  "cleaning company",
-  "HVAC shop",
-  "salon",
-  "restaurant",
-];
 
 interface Trade {
   value: string;
@@ -52,7 +33,6 @@ const titleCase = (s: string) =>
   s.replace(/\w\S*/g, (t) => t.charAt(0).toUpperCase() + t.slice(1));
 
 export function Hero() {
-  const [active, setActive] = useState(0);
   const [built, setBuilt] = useState(false);
   const [name, setName] = useState("");
   const [trade, setTrade] = useState(TRADES[0]!.value);
@@ -60,47 +40,13 @@ export function Hero() {
   const [previewUrl, setPreviewUrl] = useState("");
   const buildoutRef = useRef<HTMLDivElement>(null);
 
-  // Word-cycle — stops once the visitor has "built" their site.
-  useEffect(() => {
-    if (prefersReducedMotion() || built) return;
-    const id = window.setInterval(
-      () => setActive((i) => (i + 1) % WORDS.length),
-      2400,
-    );
-    return () => window.clearInterval(id);
-  }, [built]);
-
-  // Scroll-tell parallax + dissolve (hero header only, first viewport).
-  useEffect(() => {
-    if (prefersReducedMotion()) return;
-    const hero = document.getElementById("cin-hero");
-    if (!hero) return;
-    let raf = 0;
-    const onScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        const y = window.scrollY;
-        if (y < window.innerHeight) {
-          hero.style.opacity = String(1 - (y / window.innerHeight) * 1.1);
-          hero.style.transform = `translateY(${y * 0.16}px) scale(${
-            1 + (y / window.innerHeight) * 0.04
-          })`;
-        }
-        raf = 0;
-      });
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  // Buildout assembly — frame slides up, tiles snap in staggered, on scroll-in.
+  // Panels ease in on scroll. The card itself is visible without this
+  // (CSS no longer starts it at opacity 0), so a missed observer still reads.
   useEffect(() => {
     const node = buildoutRef.current;
     if (!node) return;
-    const card = node.querySelector(".cin-bo-card");
     const panels = Array.from(node.querySelectorAll<HTMLElement>(".cin-bo-panel"));
     if (prefersReducedMotion() || typeof IntersectionObserver === "undefined") {
-      card?.classList.add("in");
       panels.forEach((p) => p.classList.add("in"));
       return;
     }
@@ -108,14 +54,13 @@ export function Hero() {
       (entries) => {
         for (const e of entries) {
           if (!e.isIntersecting) continue;
-          io.unobserve(e.target);
-          card?.classList.add("in");
+          io.disconnect();
           panels.forEach((p, i) =>
-            window.setTimeout(() => p.classList.add("in"), 160 + i * 150),
+            window.setTimeout(() => p.classList.add("in"), 80 + i * 70),
           );
         }
       },
-      { threshold: 0.3 },
+      { threshold: 0.25 },
     );
     io.observe(node);
     return () => io.disconnect();
@@ -142,72 +87,63 @@ export function Hero() {
   return (
     <>
       <header id="cin-hero" className="cin-hero">
-        <div className="cin-status">
-          <span className="cin-dot" aria-hidden="true" />
-          <span style={{ fontFamily: "var(--cin-font-mono)" }}>
-            one platform · any service business · built by an operator
-          </span>
+        <figure className="cin-hero-visual">
+          <Image
+            src="/images/landing/hero-ambient.png"
+            alt="A dark architectural structure at night, crossed by a single ember arc of light."
+            fill
+            priority
+            sizes="100vw"
+            quality={75}
+            className="cin-hero-img"
+          />
+        </figure>
+
+        <div className="cin-hero-copy">
+          <div className="cin-status">
+            <span className="cin-dot" aria-hidden="true" />
+            <span>One platform · any service business · built by an operator</span>
+          </div>
+
+          <h1>
+            {built ? (
+              <>
+                Meet {biz}. Booked solid in {cityLabel}.
+              </>
+            ) : (
+              <>The system that runs your service business.</>
+            )}
+          </h1>
+
+          <p className="cin-hero-lede">
+            {built ? (
+              <>
+                Your site, your booking, your back office — assembled around{" "}
+                <em>{biz}</em>. It could be live in 14 days.
+              </>
+            ) : (
+              <>
+                Site, online booking, customer portal, payments, and a back
+                office that runs itself. Pool routes, lawn crews, cleaning
+                companies, HVAC shops, salons, restaurants.
+              </>
+            )}
+          </p>
+
+          <div className="cin-hero-actions">
+            <a href="/book" className="cin-btn cin-btn-glow" data-cta="book_hero">
+              Book a 15-minute call
+            </a>
+            <a className="cin-text-link" href="#preview">
+              Preview it for your business
+            </a>
+          </div>
         </div>
+      </header>
 
-        <h1
-          key={built ? "h1-built" : "h1-default"}
-          className={built ? "cin-h1-built" : undefined}
-        >
-          {built ? (
-            <>
-              <span className="cin-ln">
-                <span>Meet</span>
-              </span>
-              <span className="cin-ln">
-                <span>{biz}.</span>
-              </span>
-              <span className="cin-ln">
-                <span>Booked solid in {cityLabel}.</span>
-              </span>
-            </>
-          ) : (
-            <>
-              <span className="cin-ln">
-                <span>The system that runs</span>
-              </span>
-              <span className="cin-ln">
-                <span>
-                  your{" "}
-                  <span className="cin-cycle" aria-hidden="true">
-                    {WORDS.map((w, i) => (
-                      <span
-                        key={w}
-                        className={i === active ? "cin-cycle-active" : undefined}
-                      >
-                        {w}
-                      </span>
-                    ))}
-                  </span>
-                  <span className="cin-sr-only">service</span>
-                </span>
-              </span>
-              <span className="cin-ln">
-                <span>business.</span>
-              </span>
-            </>
-          )}
-        </h1>
-
-        <p>
-          {built ? (
-            <>
-              Your site, your booking, your back office — assembled in seconds.{" "}
-              <em>{biz}</em> could be live in 14 days.
-            </>
-          ) : (
-            <>
-              Site, online booking, customer portal, payments, and a back office
-              that runs itself. Type your business and watch it assemble around
-              you.
-            </>
-          )}
-        </p>
-
+      <section id="preview" className="cin-preview" aria-labelledby="preview-title">
+        <h2 id="preview-title">See it with your name on it.</h2>
+        <p>Type your business. The preview rebuilds around it.</p>
         <form className="cin-build" onSubmit={build}>
           <div className="cin-build-console">
             <div className="cin-seg">
@@ -217,7 +153,7 @@ export function Hero() {
                 placeholder="Sunny Pools"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                autoComplete="off"
+                autoComplete="organization"
               />
             </div>
             <div className="cin-seg">
@@ -241,11 +177,11 @@ export function Hero() {
                 placeholder="Naples"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                autoComplete="off"
+                autoComplete="address-level2"
               />
             </div>
             <button type="submit" className="cin-seg-go" data-cta="build_hero">
-              Build it →
+              Build it
             </button>
           </div>
           <div className="cin-build-hint">
@@ -253,21 +189,15 @@ export function Hero() {
               <>
                 Your preview is live.{" "}
                 <a href={previewUrl} data-cta="open_preview">
-                  Open your full site preview →
+                  Open your full site preview
                 </a>
               </>
             ) : (
-              <>
-                Type your business — the page rebuilds around it.{" "}
-                <a href="#book" data-cta="book_hero">
-                  or see it run →
-                </a>
-              </>
+              <>Type your business — the page rebuilds around it.</>
             )}
           </div>
         </form>
-
-      </header>
+      </section>
 
       <section
         className="cin-buildout"

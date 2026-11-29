@@ -89,7 +89,7 @@ export default function FAQPage() {
       <CanvasField />
       <Nav linkBase="/" />
 
-      <main>
+      <main id="main">
         {/* Hero — editorial header in the 760px column. */}
         <header className="cin-detail">
           <Reveal as="div" className="cin-kicker">

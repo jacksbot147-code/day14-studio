@@ -55,7 +55,7 @@ export function CinematicPage({
       <CanvasField />
       <Nav linkBase={linkBase} />
 
-      <main className={mainClass}>
+      <main id="main" className={mainClass}>
         {hero ? (
           <header className="cin-page-hero">
             {hero.eyebrow ? (

@@ -25,7 +25,7 @@ export function CinematicHome() {
     <div className="cinematic" id="top">
       <CanvasField />
       <Nav />
-      <main>
+      <main id="main">
         <Hero />
         <Capabilities />
         <HowItWorks />

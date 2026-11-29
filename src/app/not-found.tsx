@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
+import { Nav } from "@/components/cinematic/Nav";
+import { SiteFooter } from "@/components/cinematic/SiteFooter";
 import { RequestedPath } from "@/components/requested-path";
 
 export const metadata: Metadata = {
@@ -11,67 +11,42 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-/**
- * Custom 404 — on-brand failure state.
- *
- * Brand-animator personality move ("Custom 404 with personality"): cream
- * paper surface, one big ember numeral, plain-English copy, a single ember
- * CTA, and a quiet monospace path line. Fully SSR-rendered; no client JS is
- * required for the page to render or for navigation to work.
- */
-
 const LINKS: Array<{ href: string; label: string }> = [
   { href: "/", label: "Home" },
   { href: "/platform", label: "Platform" },
   { href: "/pricing", label: "Pricing" },
-  { href: "/geo", label: "GEO" },
+  { href: "/geo", label: "AI search" },
   { href: "/book", label: "Book a call" },
   { href: "/#work", label: "Work" },
 ];
 
 export default function NotFound() {
   return (
-    <>
-      <SiteHeader />
-      <main className="container-page flex min-h-[70vh] flex-col items-start justify-center py-24">
-        <div className="eyebrow mb-6">Error 404</div>
-
-        <div className="text-[88px] font-extrabold leading-none tracking-tightest text-ember-500 sm:text-[140px]">
-          404
-        </div>
-
-        <h1 className="mt-4 text-[34px] font-extrabold leading-[1.05] tracking-tightest text-ink sm:text-[48px]">
-          Page not found.
-        </h1>
-
-        <p className="mt-6 max-w-xl text-lg text-ink-500">
-          We didn&rsquo;t build this one. (Yet.) Try one of these instead:
-        </p>
-
-        <div className="mt-8 grid w-full max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
+    <div className="cinematic" id="top">
+      <Nav linkBase="/" />
+      <main id="main" className="cin-page">
+        <header className="cin-page-hero">
+          <p className="cin-kicker">Error 404</p>
+          <h1 className="cin-page-h1">Page not found.</h1>
+          <p className="cin-page-lede">
+            We didn&rsquo;t build this one. (Yet.) Try one of these instead:
+          </p>
+        </header>
+        <ul className="cin-foot-nav" style={{ listStyle: "none", padding: 0, margin: "28px 0" }}>
           {LINKS.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              className="group flex items-center justify-between rounded-sm border border-ink-100 bg-paper-50 px-4 py-3 text-sm font-semibold text-ink transition-colors duration-150 ease-out hover:border-ink"
-            >
-              {l.label}
-              <span className="font-mono text-ink-300 transition-colors group-hover:text-ember-600">
-                →
-              </span>
-            </Link>
+            <li key={l.href}>
+              <Link href={l.href}>{l.label}</Link>
+            </li>
           ))}
-        </div>
-
-        <div className="mt-10">
-          <Link href="/" className="btn-ember">
-            ← Back to home
+        </ul>
+        <p>
+          <Link href="/" className="cin-btn cin-btn-glow">
+            Back to home
           </Link>
-        </div>
-
+        </p>
         <RequestedPath />
       </main>
       <SiteFooter />
-    </>
+    </div>
   );
 }

@@ -116,7 +116,7 @@ export default function GeoPage() {
       <CanvasField />
       <Nav linkBase="/" />
 
-      <main>
+      <main id="main">
         {/* ============ Hero ============ */}
         <header className="cin-detail">
           <Reveal as="div" className="cin-kicker">

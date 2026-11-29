@@ -26,7 +26,7 @@ export default function BookPage() {
       <CanvasField />
       <Nav linkBase="/" />
 
-      <main className="cin-detail">
+      <main id="main" className="cin-detail">
         <header className="cin-detail-hero">
           <Reveal as="div" className="cin-kicker">
             15-minute intro call
