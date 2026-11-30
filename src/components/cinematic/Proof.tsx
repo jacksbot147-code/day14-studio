@@ -110,9 +110,8 @@ export function Proof() {
         Same engine. Wildly different businesses.
       </Reveal>
       <Reveal as="p" delayStep={1} className="cin-proof-sub">
-        A pool route, a healthcare-staffing platform, a contractor marketplace,
-        and a live brand — all on the exact same system. If it runs these, it
-        can run yours.
+        Two businesses you can open right now. Splash Jacks Pools is the route
+        Jack runs himself. AlignMD is a live staffing platform. Same system.
       </Reveal>
 
       <div className="cin-tiles" ref={tilesRef}>
@@ -133,9 +132,14 @@ export function Proof() {
             <span className="cin-tile-tag cin-mono">{tile.tag}</span>
             <span className="cin-tile-h">{tile.name}</span>
             <span className="cin-tile-p">{tile.blurb}</span>
+            <span className="cin-tile-go">Open the live site</span>
           </a>
         ))}
       </div>
+      <p className="cin-proof-more">
+        <a href="/case-studies/splash-jacks-pools">Splash Jacks case study</a>
+        <a href="/case-studies/alignmd">AlignMD case study</a>
+      </p>
     </section>
   );
 }

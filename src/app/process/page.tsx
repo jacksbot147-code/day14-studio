@@ -21,7 +21,7 @@ import { ClosingCTA } from "@/components/cinematic/ClosingCTA";
  * No prices appear on this page, so `check:prices` is trivially clean.
  */
 
-const TITLE = `${SITE.brand} — how we ship in 14 days, beat by beat`;
+const TITLE = "How we ship in 14 days, beat by beat";
 const DESCRIPTION = `The 14-day build process, publicly documented. Every day, every deliverable, every milestone.`;
 
 export const metadata: Metadata = {
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   alternates: { canonical: "/process" },
   openGraph: {
-    title: `${TITLE} — ${SITE.brand}`,
+    title: TITLE,
     description: DESCRIPTION,
     url: `https://${SITE.domain}/process`,
     siteName: SITE.brand,
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `${TITLE} — ${SITE.brand}`,
+    title: TITLE,
     description: DESCRIPTION,
   },
 };

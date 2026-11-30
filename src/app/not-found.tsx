@@ -29,10 +29,10 @@ export default function NotFound() {
           <p className="cin-kicker">Error 404</p>
           <h1 className="cin-page-h1">Page not found.</h1>
           <p className="cin-page-lede">
-            We didn&rsquo;t build this one. (Yet.) Try one of these instead:
+            That address isn&rsquo;t a page. These are:
           </p>
         </header>
-        <ul className="cin-foot-nav" style={{ listStyle: "none", padding: 0, margin: "28px 0" }}>
+        <ul className="cin-missing-links">
           {LINKS.map((l) => (
             <li key={l.href}>
               <Link href={l.href}>{l.label}</Link>

@@ -91,7 +91,7 @@
 
   /* --- Spacing rhythm --------------------------------------------------- */
   --cin-gutter: 7vw; /* horizontal page padding   */
-  --cin-space-section: 15vh; /* vertical section padding  */
+  --cin-space-section: clamp(4.5rem, 8vh, 6.75rem); /* section padding */
   --cin-space-block: 2.5rem; /* gap inside a section      */
   --cin-radius: 16px; /* card / panel corner       */
   --cin-radius-sm: 12px;
@@ -462,7 +462,7 @@
   grid-template-columns: 1fr 1fr;
   gap: 5vw;
   align-items: center;
-  margin-bottom: 15vh;
+  margin-bottom: var(--cin-space-section);
 }
 .cinematic .cin-frow:last-child {
   margin-bottom: 0;
@@ -1161,7 +1161,7 @@
 
 /* --- Pricing section (prototype #pricing) -------------------------------- */
 .cinematic .cin-pricing {
-  padding: 15vh 7vw;
+  padding: var(--cin-space-section) 7vw;
   position: relative;
 }
 .cinematic .cin-price-h {
@@ -1293,8 +1293,8 @@
 
 /* --- Closing CTA (prototype #book.close) --------------------------------- */
 .cinematic .cin-close {
-  min-height: 80vh;
-  padding: 15vh 7vw;
+  min-height: 0;
+  padding: var(--cin-space-section) 7vw;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -3415,7 +3415,8 @@ body:has(.cinematic) {
 }
 .cinematic .cin-hero-img {
   object-fit: cover;
-  object-position: 68% center;
+  /* Keep the bright arc off the headline. The structure stays on the right. */
+  object-position: 100% 40%;
 }
 .cinematic .cin-hero-visual::after {
   content: "";
@@ -3424,15 +3425,16 @@ body:has(.cinematic) {
   background:
     linear-gradient(
       90deg,
-      rgb(var(--color-dominant-rgb) / 0.9) 0%,
-      rgb(var(--color-dominant-rgb) / 0.62) 42%,
-      rgb(var(--color-dominant-rgb) / 0.18) 100%
+      rgb(var(--color-dominant-rgb) / 0.96) 0%,
+      rgb(var(--color-dominant-rgb) / 0.9) 36%,
+      rgb(var(--color-dominant-rgb) / 0.28) 70%,
+      rgb(var(--color-dominant-rgb) / 0.12) 100%
     ),
     linear-gradient(
       180deg,
-      rgb(var(--color-dominant-rgb) / 0.45) 0%,
-      transparent 30%,
-      rgb(var(--color-dominant-rgb) / 0.78) 100%
+      rgb(var(--color-dominant-rgb) / 0.4) 0%,
+      transparent 24%,
+      rgb(var(--color-dominant-rgb) / 0.55) 100%
     );
 }
 .cinematic .cin-hero-copy {
@@ -3490,9 +3492,10 @@ body:has(.cinematic) {
   .cinematic .cin-hero-visual::after {
     background: linear-gradient(
       180deg,
-      rgb(var(--color-dominant-rgb) / 0.28) 0%,
-      rgb(var(--color-dominant-rgb) / 0.42) 32%,
-      rgb(var(--color-dominant-rgb) / 0.94) 78%
+      rgb(var(--color-dominant-rgb) / 0.15) 0%,
+      rgb(var(--color-dominant-rgb) / 0.45) 28%,
+      rgb(var(--color-dominant-rgb) / 0.94) 52%,
+      rgb(var(--color-dominant-rgb) / 0.98) 100%
     );
   }
   .cinematic .cin-hero-copy {
@@ -3500,6 +3503,9 @@ body:has(.cinematic) {
   }
   .cinematic .cin-hero h1 {
     font-size: clamp(2.15rem, 9vw, 2.8rem);
+  }
+  .cinematic .cin-hero-img {
+    object-position: 72% 18%;
   }
   .cinematic .cin-hero-actions {
     align-items: stretch;
@@ -3580,4 +3586,215 @@ body:has(.cinematic) {
   .cinematic .cin-hero-img {
     transform: none;
   }
+  .cin-chat-ping {
+    animation: none;
+  }
+}
+
+/* Capability cards stay obviously clickable. The arrow used to appear only on hover. */
+.cinematic .cin-cap-more {
+  opacity: 1;
+  transform: none;
+  color: var(--cin-mut);
+}
+
+/* The offer, stated once, in a scannable list. */
+.cinematic .cin-offer {
+  padding: var(--cin-space-section) var(--cin-gutter);
+  border-top: 1px solid var(--cin-line);
+}
+.cinematic .cin-offer h2 {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  margin: 0 0 1.5rem;
+  max-width: 16ch;
+}
+.cinematic .cin-offer-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem 2rem;
+  margin: 0;
+}
+.cinematic .cin-offer-list div {
+  border-top: 1px solid var(--cin-line);
+  padding-top: 0.85rem;
+}
+.cinematic .cin-offer dt {
+  font-family: var(--cin-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cin-faint);
+  margin-bottom: 0.45rem;
+}
+.cinematic .cin-offer dd {
+  margin: 0;
+  color: var(--cin-ink);
+  font-size: 1rem;
+  line-height: 1.5;
+  max-width: 36ch;
+}
+.cinematic .cin-offer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  margin: 1.75rem 0 0;
+}
+.cinematic .cin-offer-links a {
+  color: var(--cin-ink);
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  text-underline-offset: 4px;
+}
+.cinematic .cin-offer-links a:hover {
+  color: var(--color-accent);
+}
+@media (max-width: 800px) {
+  .cinematic .cin-offer-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Proof tiles say where they go. Case studies sit beside the live sites. */
+.cinematic .cin-tile-go {
+  display: inline-flex;
+  margin-top: 16px;
+  color: var(--color-accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+.cinematic .cin-proof-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  margin: 1.5rem 0 0;
+}
+.cinematic .cin-proof-more a {
+  color: var(--cin-ink);
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  text-underline-offset: 4px;
+}
+
+/* Intake form lives in the night/stone/ember system, not a paper card. */
+.cinematic .cin-form {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 42rem;
+}
+.cinematic .cin-form-set {
+  border: 1px solid var(--cin-line);
+  border-radius: 12px;
+  padding: 1.1rem 1.1rem 1.25rem;
+  margin: 0;
+}
+.cinematic .cin-form-set legend {
+  padding: 0 0.4rem;
+  font-family: var(--cin-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cin-faint);
+}
+.cinematic .cin-form-grid {
+  display: grid;
+  gap: 0.9rem;
+}
+.cinematic .cin-control {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.95rem;
+}
+.cinematic .cin-control > span {
+  color: var(--cin-ink);
+  font-weight: 500;
+}
+.cinematic .cin-control abbr {
+  text-decoration: none;
+  color: var(--color-accent);
+}
+.cinematic .cin-control input,
+.cinematic .cin-control textarea {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--cin-line);
+  border-radius: 8px;
+  background: rgb(var(--color-dominant-rgb) / 0.65);
+  color: var(--cin-ink);
+  padding: 0.65rem 0.75rem;
+  font: inherit;
+}
+.cinematic .cin-control textarea {
+  min-height: 6.5rem;
+}
+.cinematic .cin-control input::placeholder,
+.cinematic .cin-control textarea::placeholder {
+  color: var(--cin-faint);
+}
+.cinematic .cin-control input[aria-invalid="true"],
+.cinematic .cin-control textarea[aria-invalid="true"] {
+  border-color: var(--color-accent);
+}
+.cinematic .cin-form-error {
+  border: 1px solid var(--color-accent);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+  color: var(--cin-ink);
+}
+.cinematic .cin-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+.cinematic .cin-form-actions span {
+  color: var(--cin-faint);
+  font-size: 0.85rem;
+}
+.cinematic .cin-form-status {
+  border: 1px solid var(--cin-line);
+  border-radius: 12px;
+  padding: 1.5rem;
+  max-width: 40rem;
+}
+.cinematic .cin-form-status h2 {
+  margin: 0.6rem 0 0;
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 500;
+}
+.cinematic .cin-form-status p {
+  color: var(--cin-mut);
+  max-width: 46ch;
+}
+.cinematic .cin-form-status a {
+  color: var(--cin-ink);
+}
+
+/* 404 choices are a list, not a wrapping sentence. */
+.cinematic .cin-missing-links {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.5rem;
+  display: grid;
+  gap: 0.25rem;
+}
+.cinematic .cin-missing-links a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--cin-ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--cin-line);
+}
+.cinematic .cin-missing-links a:hover {
+  color: var(--color-accent);
+}
+
+/* The chat launcher sits in the corner. Give the footer room under it. */
+.cinematic .cin-footer {
+  padding-bottom: calc(48px + 4.5rem);
 }

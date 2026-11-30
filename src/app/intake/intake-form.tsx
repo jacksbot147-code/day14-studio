@@ -146,18 +146,10 @@ export function IntakeForm({
 
   if (status === "success") {
     return (
-      <div
-        role="status"
-        aria-live="polite"
-        className="rounded-lg border border-shipped-200 bg-shipped-50 p-8"
-      >
-        <div className="font-mono text-xs uppercase tracking-[0.18em] text-shipped-600">
-          ● Intake received
-        </div>
-        <h2 className="mt-4 text-3xl font-extrabold tracking-tightest text-ink">
-          We&rsquo;ve got it.
-        </h2>
-        <p className="mt-3 text-ink-700">
+      <div role="status" aria-live="polite" className="cin-form-status">
+        <div className="cin-kicker">Intake received</div>
+        <h2>We&rsquo;ve got it.</h2>
+        <p>
           Build starts now. You&rsquo;ll get a preview URL in your inbox within
           24 hours. Questions go to{" "}
           <a className="underline font-semibold" href="/book">
@@ -174,48 +166,62 @@ export function IntakeForm({
       onSubmit={handleSubmit}
       noValidate
       aria-busy={status === "submitting"}
-      className="grid gap-5 max-w-3xl"
+      className="cin-form"
     >
       <Section title="You + the business" required>
         <Field
+          id="intake-email"
           label="Your email"
           required
+          invalid={status === "error" && (!state.email.trim() || !EMAIL_RE.test(state.email.trim()))}
           value={state.email}
           onChange={(v) => update("email", v)}
           type="email"
+          autoComplete="email"
           placeholder="you@yourbusiness.com"
         />
         <Field
+          id="intake-name"
           label="Your name"
           required
+          invalid={status === "error" && !state.owner_name.trim()}
           value={state.owner_name}
           onChange={(v) => update("owner_name", v)}
+          autoComplete="name"
           placeholder="Jane Smith"
         />
         <Field
+          id="intake-company"
           label="Business name"
           required
+          invalid={status === "error" && !state.company_name.trim()}
           value={state.company_name}
           onChange={(v) => update("company_name", v)}
+          autoComplete="organization"
           placeholder="Smith Pool Service"
         />
         <Field
+          id="intake-phone"
           label="Phone"
           value={state.phone}
           onChange={(v) => update("phone", v)}
           type="tel"
+          autoComplete="tel"
           placeholder="+1 239 555 0123"
         />
         <Field
+          id="intake-city"
           label="City + state"
           value={state.city}
           onChange={(v) => update("city", v)}
+          autoComplete="address-level2"
           placeholder="Naples, FL"
         />
       </Section>
 
       <Section title="What you do">
         <Field
+          id="intake-service"
           label="Service description"
           value={state.service_description}
           onChange={(v) => update("service_description", v)}
@@ -223,18 +229,21 @@ export function IntakeForm({
           placeholder="What do you actually do for customers? Just 2-3 sentences."
         />
         <Field
+          id="intake-radius"
           label="Service area / radius"
           value={state.service_radius}
           onChange={(v) => update("service_radius", v)}
           placeholder="15 miles from Naples"
         />
         <Field
+          id="intake-customer"
           label="Typical customer"
           value={state.typical_customer}
           onChange={(v) => update("typical_customer", v)}
           placeholder="Homeowners with in-ground pools in SW Florida"
         />
         <Field
+          id="intake-pricing"
           label="Pricing"
           value={state.pricing}
           onChange={(v) => update("pricing", v)}
@@ -245,24 +254,28 @@ export function IntakeForm({
 
       <Section title="Current state">
         <Field
+          id="intake-website"
           label="Existing website?"
           value={state.existing_website}
           onChange={(v) => update("existing_website", v)}
           placeholder="oldsite.com — or no site yet"
         />
         <Field
+          id="intake-domain"
           label="Domain you want to use"
           value={state.domain}
           onChange={(v) => update("domain", v)}
           placeholder="smithpoolservice.com"
         />
         <Field
+          id="intake-find"
           label="How customers find you today"
           value={state.how_customers_find}
           onChange={(v) => update("how_customers_find", v)}
           placeholder="Word of mouth, Google Maps, Facebook neighborhood groups"
         />
         <Field
+          id="intake-pain"
           label="Biggest pain point"
           value={state.current_pain}
           onChange={(v) => update("current_pain", v)}
@@ -273,12 +286,14 @@ export function IntakeForm({
 
       <Section title="Logistics">
         <Field
+          id="intake-updates"
           label="How do you want updates?"
           value={state.contact_preference}
           onChange={(v) => update("contact_preference", v)}
           placeholder="Email is fine. Or text 239-555-0123 for urgent things."
         />
         <Field
+          id="intake-notes"
           label="Anything else"
           value={state.notes}
           onChange={(v) => update("notes", v)}
@@ -288,27 +303,21 @@ export function IntakeForm({
       </Section>
 
       {status === "error" && (
-        <div
-          role="alert"
-          aria-live="assertive"
-          className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"
-        >
+        <div id="intake-error" role="alert" className="cin-form-error">
           {errorMessage || "Something went wrong."} Try again in a moment, or
           email hello@day14.us.
         </div>
       )}
 
-      <div className="mt-2 flex flex-wrap items-center gap-3">
+      <div className="cin-form-actions">
         <button
           type="submit"
           disabled={status === "submitting"}
-          className="btn-ember"
+          className="cin-btn cin-btn-glow"
         >
           {status === "submitting" ? "Sending…" : "Send to Day14"}
         </button>
-        <span className="text-xs text-ink-400">
-          Draft saved locally. You can leave and come back.
-        </span>
+        <span>Draft saved in this browser. You can leave and come back.</span>
       </div>
     </form>
   );
@@ -324,17 +333,18 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <fieldset className="rounded-lg border border-ink-100 bg-paper-50 p-5 sm:p-6">
-      <legend className="font-mono text-xs uppercase tracking-[0.18em] text-ember-600">
+    <fieldset className="cin-form-set">
+      <legend>
         {title}
-        {required && <span className="ml-2 text-ink-400">(required)</span>}
+        {required ? " (required)" : ""}
       </legend>
-      <div className="mt-3 grid gap-4">{children}</div>
+      <div className="cin-form-grid">{children}</div>
     </fieldset>
   );
 }
 
 function Field({
+  id,
   label,
   value,
   onChange,
@@ -342,7 +352,10 @@ function Field({
   multiline,
   placeholder,
   required,
+  invalid,
+  autoComplete,
 }: {
+  id: string;
   label: string;
   value: string;
   onChange: (v: string) => void;
@@ -350,30 +363,39 @@ function Field({
   multiline?: boolean;
   placeholder?: string;
   required?: boolean;
+  invalid?: boolean;
+  autoComplete?: string;
 }) {
+  const describedBy = invalid ? "intake-error" : undefined;
   return (
-    <label className="flex flex-col gap-1.5 text-sm">
-      <span className="font-semibold text-ink-700">
+    <label className="cin-control" htmlFor={id}>
+      <span>
         {label}
-        {required && <span className="ml-1 text-ember-600">*</span>}
+        {required ? <abbr title="required"> *</abbr> : null}
       </span>
       {multiline ? (
         <textarea
+          id={id}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           required={required}
           rows={3}
-          className="rounded-md border border-ink-200 bg-paper px-3 py-2 text-ink focus:border-ember-500 focus:outline-none"
+          autoComplete={autoComplete}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
         />
       ) : (
         <input
+          id={id}
           type={type}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           required={required}
-          className="rounded-md border border-ink-200 bg-paper px-3 py-2 text-ink focus:border-ember-500 focus:outline-none"
+          autoComplete={autoComplete}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
         />
       )}
     </label>

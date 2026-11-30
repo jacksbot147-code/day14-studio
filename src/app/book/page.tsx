@@ -6,7 +6,7 @@ import { CalInline } from "@/components/cal-inline";
 import { SITE } from "@/lib/site";
 
 export const metadata = {
-  title: "Book a call — Day14",
+  title: "Book a call",
   description:
     "Pick a 15-minute intro call. No prep needed — bring your business and a rough idea of what you want shipped.",
 };
@@ -38,11 +38,16 @@ export default function BookPage() {
             No prep needed. Bring your business and a rough idea of what you want
             shipped — we&rsquo;ll figure out the right tier and timeline live.
             Prefer email? <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+            If the scheduler below doesn&rsquo;t load,{" "}
+            <a href={SITE.bookingUrl} target="_blank" rel="noopener noreferrer">
+              open it on Cal.com
+            </a>
+            .
           </Reveal>
         </header>
 
         <section className="cin-detail-block">
-          <CalInline calLink={CAL_LINK} />
+          <CalInline calLink={CAL_LINK} theme="dark" />
         </section>
       </main>
 

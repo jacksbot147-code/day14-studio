@@ -16,10 +16,7 @@ export function RequestedPath() {
 
   return (
     <p className="cin-path">
-      <span>~/empire/</span>
-      {path}
-      <span> :: </span>
-      <span>not found</span>
+      Requested <span>/{path}</span>
     </p>
   );
 }

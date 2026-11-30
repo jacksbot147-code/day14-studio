@@ -8,6 +8,7 @@
 import { CanvasField } from "./CanvasField";
 import { Nav } from "./Nav";
 import { Hero } from "./Hero";
+import { OfferFacts } from "./OfferFacts";
 import { Capabilities } from "./Capabilities";
 import { HowItWorks } from "./HowItWorks";
 import { StatsRow } from "./StatsRow";
@@ -27,6 +28,7 @@ export function CinematicHome() {
       <Nav />
       <main id="main">
         <Hero />
+        <OfferFacts />
         <Capabilities />
         <HowItWorks />
         <StatsRow />

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { SITE } from "@/lib/site";
 import { CanvasField } from "@/components/cinematic/CanvasField";
 import { Nav } from "@/components/cinematic/Nav";
 import { SiteFooter } from "@/components/cinematic/SiteFooter";
@@ -19,7 +18,7 @@ import { IntakeForm } from "./intake-form";
  */
 
 export const metadata: Metadata = {
-  title: `Intake — ${SITE.brand}`,
+  title: "Intake",
   description:
     "Tell us about your business. One page, ~25 minutes, no calls needed.",
   robots: { index: false, follow: false },

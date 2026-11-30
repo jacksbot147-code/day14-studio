@@ -51,8 +51,10 @@ export function Nav({ linkBase = "" }: { linkBase?: string } = {}) {
       <a className="cin-skip" href="#main">
         Skip to content
       </a>
-      <a href={linkBase || "/"} className="cin-brand" aria-label="Day14 home">
-        <b aria-hidden="true">14</b>Day14
+      <a href={linkBase || "/"} className="cin-brand">
+        <b>14</b>
+        Day14
+        <span className="cin-sr-only"> home</span>
       </a>
       <div
         id="cin-menu"
@@ -60,7 +62,10 @@ export function Nav({ linkBase = "" }: { linkBase?: string } = {}) {
       >
         {LINKS.map((link) => {
           const href = link.label === "Work" ? workHref : link.href;
-          const current = pathname === link.href;
+          const current =
+            link.href === "/platform"
+              ? pathname === "/platform" || pathname.startsWith("/platform/")
+              : pathname === link.href;
           return (
             <a
               key={link.label}

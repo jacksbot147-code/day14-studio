@@ -25,7 +25,7 @@ import { SITE } from "@/lib/site";
  * intentionally absent until client #0 data exists.
  */
 
-const TITLE = "GEO — be the answer when AI gets asked | Day14";
+const TITLE = "GEO — be the answer when AI gets asked";
 const DESCRIPTION =
   "When someone asks ChatGPT, Perplexity, or Google AI who to hire, one business gets named. GEO is the work that makes it yours — measured monthly, transcripts included.";
 
