@@ -89,7 +89,7 @@ export default function CaseStudyPage() {
       <CanvasField />
       <Nav linkBase="/" />
 
-      <main>
+      <main id="main">
         {/* Hero */}
         <header className="cin-detail">
           <Reveal as="div" className="cin-detail-crumb">

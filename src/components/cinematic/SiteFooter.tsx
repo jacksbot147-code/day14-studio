@@ -19,6 +19,19 @@ export function SiteFooter() {
         <b>14</b>
         {SITE.brand}
       </div>
+      <nav className="cin-foot-nav" aria-label="Footer">
+        <a href="/platform">Platform</a>
+        <a href="/#work">Work</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/geo">AI search</a>
+        <a href="/process">Process</a>
+        <a href="/about">About</a>
+        <a href="/faq">FAQ</a>
+        <a href="/book">Book a call</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <a href="/refunds">Refunds</a>
+      </nav>
       <div className="cin-foot-line">
         One platform for service businesses · built by an operator ·{" "}
         {SITE.location}

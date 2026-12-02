@@ -21,7 +21,7 @@ const DESCRIPTION =
   `Site, online booking, customer portal, payments, scheduling, an admin app and an AI assistant — one platform for service businesses, built by an operator who runs one too. Builds from $${ENTRY_SETUP.toLocaleString()}.`;
 
 export const metadata: Metadata = {
-  title: TITLE,
+  title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: "/" },
   openGraph: {

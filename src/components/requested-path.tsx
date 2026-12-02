@@ -15,11 +15,8 @@ export function RequestedPath() {
   const path = (pathname ?? "/").replace(/^\/+/, "");
 
   return (
-    <p className="mt-12 font-mono text-xs text-ink-400">
-      <span className="text-ink-300">~/empire/</span>
-      {path}
-      <span className="text-ink-300"> :: </span>
-      <span className="text-ember-600">not found</span>
+    <p className="cin-path">
+      Requested <span>/{path}</span>
     </p>
   );
 }

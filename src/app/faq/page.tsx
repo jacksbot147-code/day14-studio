@@ -89,7 +89,7 @@ export default function FAQPage() {
       <CanvasField />
       <Nav linkBase="/" />
 
-      <main>
+      <main id="main">
         {/* Hero — editorial header in the 760px column. */}
         <header className="cin-detail">
           <Reveal as="div" className="cin-kicker">
@@ -99,9 +99,8 @@ export default function FAQPage() {
             The questions every small-business owner asks.
           </Reveal>
           <Reveal as="p" delayStep={2} className="cin-page-lede">
-            If yours is not here, the intro call is the place to ask — 20
-            minutes, no deck, and a fixed quote inside 48 hours. We tell you on
-            the call if it is a fit.
+            If yours is not here, book the 15-minute call. Bring your business.
+            We pick the tier on the call, or we tell you it is not a fit.
           </Reveal>
         </header>
 

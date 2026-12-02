@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { SITE } from "@/lib/site";
 import { CanvasField } from "@/components/cinematic/CanvasField";
 import { Nav } from "@/components/cinematic/Nav";
 import { SiteFooter } from "@/components/cinematic/SiteFooter";
@@ -19,7 +18,7 @@ import { IntakeForm } from "./intake-form";
  */
 
 export const metadata: Metadata = {
-  title: `Intake — ${SITE.brand}`,
+  title: "Intake",
   description:
     "Tell us about your business. One page, ~25 minutes, no calls needed.",
   robots: { index: false, follow: false },
@@ -38,7 +37,7 @@ export default function IntakePage({
       <CanvasField />
       <Nav linkBase="/" />
 
-      <main className="cin-detail">
+      <main id="main" className="cin-detail">
         <header className="cin-detail-hero">
           <Reveal as="div" className="cin-kicker">
             Intake · {sku ? `${sku.toUpperCase()} tier` : "Day14"}
@@ -47,12 +46,12 @@ export default function IntakePage({
             Tell us about your business.
           </Reveal>
           <Reveal as="p" delayStep={2} className="cin-detail-lede">
-            One page. Save partway if you need to come back — your browser holds
-            the draft. We start building the moment this lands.
+            Send this and the build starts. A preview URL arrives in your inbox
+            within 24 hours. Your browser keeps a draft if you leave.
           </Reveal>
           <Reveal as="p" delayStep={3} className="cin-detail-body">
-            Required fields are marked. Everything else helps — none of it blocks
-            the build.
+            Email, your name, and the business name are required. The rest can
+            wait.
           </Reveal>
         </header>
 

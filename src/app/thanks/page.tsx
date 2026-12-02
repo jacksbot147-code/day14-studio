@@ -25,7 +25,7 @@ import { Reveal } from "@/components/cinematic/Reveal";
  */
 
 export const metadata: Metadata = {
-  title: "Thanks — your Day14 build kicks off now",
+  title: "Thanks — your build kicks off now",
   description: `Deposit confirmed. Next step: fill out the intake form so ${SITE.brand} can ship the preview URL within 24 hours.`,
   robots: { index: false, follow: false }, // never index a thank-you page
 };
@@ -84,7 +84,7 @@ export default function ThanksPage({
       <CanvasField />
       <Nav linkBase="/" />
 
-      <main className="cin-detail">
+      <main id="main" className="cin-detail">
         <header className="cin-detail-hero">
           <Reveal as="div" className="cin-kicker">
             ● Deposit confirmed
