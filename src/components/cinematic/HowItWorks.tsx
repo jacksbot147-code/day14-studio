@@ -25,21 +25,21 @@ export function HowItWorks() {
     <section id="system" className="cin-section">
       <div className="cin-sys-head">
         <Reveal as="div" className="cin-kicker">
-          See it work
+          How it works
         </Reveal>
         <Reveal as="h2" delayStep={1} className="cin-h2">
-          One system. Not five vendors.
+          Three steps. Then it is yours.
         </Reveal>
       </div>
 
       {/* 01 — front door */}
       <div className="cin-frow">
         <Reveal className="cin-ftext">
-          <div className="cin-ftext-n cin-mono">01 / front door</div>
-          <h3>From a Facebook page to a real business.</h3>
+          <div className="cin-ftext-n cin-mono">Step 1</div>
+          <h3>Your customers get a real site.</h3>
           <p>
-            An agency-grade site on your own domain — whatever you do. Drag it:
-            what a customer saw before, and after.
+            On your domain, not a Facebook page. Drag the example to see before
+            and after.
           </p>
         </Reveal>
         <Reveal delayStep={1}>
@@ -50,11 +50,11 @@ export function HowItWorks() {
       {/* 02 — booking (reversed: widget left, copy right on desktop) */}
       <div className="cin-frow cin-frow-rev">
         <Reveal className="cin-ftext">
-          <div className="cin-ftext-n cin-mono">02 / booking</div>
-          <h3>Quoting that never sleeps.</h3>
+          <div className="cin-ftext-n cin-mono">Step 2</div>
+          <h3>Quote requests come in ready to book.</h3>
           <p>
-            A customer types what they need — any service, any time. It arrives
-            structured and booked, not as a voicemail. Try it for your trade.
+            A customer types what they need. It arrives structured, not as a
+            voicemail. Try it with your trade.
           </p>
         </Reveal>
         <Reveal delayStep={1}>
@@ -65,12 +65,11 @@ export function HowItWorks() {
       {/* 03 — back office */}
       <div className="cin-frow">
         <Reveal className="cin-ftext">
-          <div className="cin-ftext-n cin-mono">03 / back office</div>
-          <h3>The operation runs itself.</h3>
+          <div className="cin-ftext-n cin-mono">Step 3</div>
+          <h3>The day lives on one board.</h3>
           <p>
-            Jobs, status, follow-ups — one board that organizes the day for you.
-            (Here&rsquo;s a field-service example; membership and food run the
-            same way.)
+            Jobs, status, and follow-ups. This example is a field-service day.
+            Membership and food businesses use the same board.
           </p>
         </Reveal>
         <Reveal delayStep={1}>

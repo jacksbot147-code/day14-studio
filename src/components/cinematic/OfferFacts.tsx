@@ -41,7 +41,7 @@ const FACTS: Array<{ term: string; detail: string }> = [
 export function OfferFacts() {
   return (
     <section className="cin-offer" aria-labelledby="offer-title">
-      <h2 id="offer-title">The offer, in one pass.</h2>
+      <h2 id="offer-title">What you get.</h2>
       <dl className="cin-offer-list">
         {FACTS.map((fact) => (
           <div key={fact.term}>

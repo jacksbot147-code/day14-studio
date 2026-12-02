@@ -46,12 +46,12 @@ export default function IntakePage({
             Tell us about your business.
           </Reveal>
           <Reveal as="p" delayStep={2} className="cin-detail-lede">
-            One page. Save partway if you need to come back — your browser holds
-            the draft. We start building the moment this lands.
+            Send this and the build starts. A preview URL arrives in your inbox
+            within 24 hours. Your browser keeps a draft if you leave.
           </Reveal>
           <Reveal as="p" delayStep={3} className="cin-detail-body">
-            Required fields are marked. Everything else helps — none of it blocks
-            the build.
+            Email, your name, and the business name are required. The rest can
+            wait.
           </Reveal>
         </header>
 

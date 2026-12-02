@@ -1,20 +1,18 @@
 /**
- * cinematic/CinematicHome — the public homepage.
- *
- * Focused flow: hero, capabilities, how it works, proof, ROI, pricing, GEO,
- * closing CTA. The testimonial mounts only when a real quote exists.
+ * Homepage flow:
+ * what this is → what you get → proof → three steps →
+ * the questions that block a yes → price → book.
+ * GEO stays as one line after the price, not a second pitch.
  */
 
 import { CanvasField } from "./CanvasField";
 import { Nav } from "./Nav";
 import { Hero } from "./Hero";
 import { OfferFacts } from "./OfferFacts";
-import { Capabilities } from "./Capabilities";
-import { HowItWorks } from "./HowItWorks";
-import { StatsRow } from "./StatsRow";
-import { Testimonial } from "./Testimonial";
 import { Proof } from "./Proof";
-import { RoiCalculator } from "./RoiCalculator";
+import { HowItWorks } from "./HowItWorks";
+import { PreviewDemo } from "./PreviewDemo";
+import { HomeFaq } from "./HomeFaq";
 import { Pricing } from "./Pricing";
 import { GeoCallout } from "./GeoCallout";
 import { ClosingCTA } from "./ClosingCTA";
@@ -29,12 +27,10 @@ export function CinematicHome() {
       <main id="main">
         <Hero />
         <OfferFacts />
-        <Capabilities />
-        <HowItWorks />
-        <StatsRow />
-        <Testimonial />
         <Proof />
-        <RoiCalculator />
+        <HowItWorks />
+        <PreviewDemo />
+        <HomeFaq />
         <Pricing links={getPaymentLinks()} />
         <GeoCallout />
         <ClosingCTA />

@@ -1309,6 +1309,18 @@
   max-width: 13ch;
   margin: 0;
 }
+.cinematic .cin-close-note {
+  margin: 22px 0 0;
+  max-width: 36rem;
+  color: var(--cin-mut);
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+.cinematic .cin-close-note a {
+  color: var(--cin-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .cinematic .cin-close-cta {
   margin-top: 38px;
   display: flex;
@@ -3443,7 +3455,7 @@ body:has(.cinematic) {
   max-width: 40rem;
 }
 .cinematic .cin-hero h1 {
-  max-width: 14ch;
+  max-width: 18ch;
   font-size: clamp(2.6rem, 5.4vw, 5.25rem);
   font-weight: 500;
   letter-spacing: -0.045em;
@@ -3797,4 +3809,14 @@ body:has(.cinematic) {
 /* The chat launcher sits in the corner. Give the footer room under it. */
 .cinematic .cin-footer {
   padding-bottom: calc(48px + 4.5rem);
+}
+
+.cinematic .cin-home-faq h2 {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  margin: 0 0 1rem;
+}
+.cinematic .cin-detail-faq summary {
+  min-height: 44px;
 }

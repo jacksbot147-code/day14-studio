@@ -32,12 +32,11 @@ export default function BookPage() {
             15-minute intro call
           </Reveal>
           <Reveal as="h1" delayStep={1} className="cin-detail-h1">
-            Let&rsquo;s scope your build.
+            Pick a 15-minute time.
           </Reveal>
           <Reveal as="p" delayStep={2} className="cin-detail-lede">
-            No prep needed. Bring your business and a rough idea of what you want
-            shipped — we&rsquo;ll figure out the right tier and timeline live.
-            Prefer email? <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+            No prep. Bring your business. On the call we pick the tier and the
+            date. Prefer email? <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
             If the scheduler below doesn&rsquo;t load,{" "}
             <a href={SITE.bookingUrl} target="_blank" rel="noopener noreferrer">
               open it on Cal.com
