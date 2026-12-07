@@ -1,5 +1,6 @@
 import type { ReactNode, CSSProperties } from "react";
 import { decodePreview, titleCasePreview, brandKit, readableOn } from "@/lib/preview";
+import { bookingLink } from "@/lib/site";
 import CtaAnalytics from "./CtaAnalytics";
 
 /**
@@ -110,9 +111,7 @@ export default function PreviewLayout({
           for {name} — not live yet.
         </span>
         <a
-          href="/book"
-          target="_blank"
-          rel="noopener noreferrer"
+          {...bookingLink()}
           data-cta="book_preview_ribbon"
           style={{
             background: "#48CAE4",

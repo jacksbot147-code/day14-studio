@@ -62,9 +62,7 @@ export const STATS = {
 } as const;
 
 /**
- * Booking-capacity month. Centralized here so it's changed in ONE place
- * instead of the four hero/CTA components that surface it (page.tsx,
- * waitlist.tsx, video-hero.tsx, professional-hero.tsx).
+ * Booking-capacity month. Centralized here so it's changed in one place.
  */
 export const BOOKING_MONTH = "July";
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { CSSProperties, ReactNode } from "react";
 import { notFound } from "next/navigation";
-import { SITE } from "@/lib/site";
+import { bookingLink } from "@/lib/site";
 import { decodePreview, tradeContent, titleCasePreview } from "@/lib/preview";
 import { previewMetadata } from "./meta";
 import EmailCapture from "./EmailCapture";
@@ -114,8 +114,6 @@ export default function PreviewPage({ params }: { params: Params }) {
   const name = titleCasePreview(d.name);
   const city = d.city ? titleCasePreview(d.city) : "";
   const tc = tradeContent(d.trade);
-  const book = SITE.bookingUrl;
-
   return (
     <div id="top">
       {/* Responsive plumbing: inline styles can't hold media queries, so the two
@@ -156,7 +154,7 @@ export default function PreviewPage({ params }: { params: Params }) {
               {name} — booked online in 60 seconds, handled start to finish.
             </p>
             <div style={{ marginTop: 28, display: "flex", gap: 12, flexWrap: "wrap" }}>
-              <a href={book} target="_blank" rel="noopener noreferrer" style={btnSolid} data-cta="book_preview_hero">
+              <a {...bookingLink()} style={btnSolid} data-cta="book_preview_hero">
                 Book a visit
               </a>
               <a href="#what" style={btnGhost} data-cta="preview_see_more">
@@ -308,7 +306,7 @@ export default function PreviewPage({ params }: { params: Params }) {
           Ready when you are.
         </h2>
         <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
-          <a href={book} target="_blank" rel="noopener noreferrer" style={{ ...btnSolid, background: "#fff", color: "var(--pv-primary)" }} data-cta="book_preview_final">
+          <a {...bookingLink()} style={{ ...btnSolid, background: "#fff", color: "var(--pv-primary)" }} data-cta="book_preview_final">
             Book your first visit
           </a>
           <a href="/" style={{ ...btnGhost, border: "1.5px solid rgba(255,255,255,.5)", color: "#fff" }} data-cta="preview_to_home">
