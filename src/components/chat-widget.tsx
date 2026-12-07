@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { SITE } from "@/lib/site";
 import { track } from "@/lib/analytics";
@@ -30,6 +31,7 @@ const SUGGESTED: string[] = [
 ];
 
 export function ChatWidget() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -87,6 +89,10 @@ export function ChatWidget() {
       setBusy(false);
     }
   }
+
+  // The booking form is the contact path. The floating button covers
+  // fields on a phone, so it stays off those pages.
+  if (pathname === "/book" || pathname === "/intake") return null;
 
   return (
     <>
