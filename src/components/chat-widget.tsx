@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { SITE } from "@/lib/site";
 import { track } from "@/lib/analytics";
@@ -30,13 +31,14 @@ const SUGGESTED: string[] = [
 ];
 
 export function ChatWidget() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [messages, setMessages] = useState<ChatMsg[]>([
     {
       role: "assistant",
-      content: `Hi — I'm the ${SITE.brand} assistant. Ask me anything about pricing, the 14-day timeline, the deposit-back guarantee, or what we'd ship for your business. Or book a call at ${SITE.bookingUrl}.`,
+      content: `Hi — I'm the ${SITE.brand} assistant. Ask me anything about pricing, the 14-day timeline, the deposit-back guarantee, or what we'd ship for your business. To book, use ${SITE.bookingUrl}.`,
     },
   ]);
   const listRef = useRef<HTMLDivElement | null>(null);
@@ -72,7 +74,7 @@ export function ChatWidget() {
       const data = (await r.json().catch(() => null)) as { reply?: string } | null;
       const reply =
         data?.reply ||
-        `I can't answer live right now. Book a 15-minute look at ${SITE.bookingUrl} or email ${SITE.email}.`;
+        `I can't answer live right now. Book at ${SITE.bookingUrl}.`;
       setMessages((m) => [...m, { role: "assistant", content: reply }]);
     } catch {
       setMessages((m) => [
@@ -80,13 +82,17 @@ export function ChatWidget() {
         {
           role: "assistant",
           content:
-            `I can't answer live right now. Book a 15-minute look at ${SITE.bookingUrl} or email ${SITE.email}.`,
+            `I can't answer live right now. Book at ${SITE.bookingUrl}.`,
         },
       ]);
     } finally {
       setBusy(false);
     }
   }
+
+  // The booking form is the contact path. The floating button covers
+  // fields on a phone, so it stays off those pages.
+  if (pathname === "/book" || pathname === "/intake") return null;
 
   return (
     <>

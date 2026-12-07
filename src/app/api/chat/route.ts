@@ -43,7 +43,7 @@ mention it only if they ask about ads.
 
 Voice: plain, confident, short. If they want to book, send ${SITE.bookingUrl}.
 Never quote a price that is not in the tier list above. If you don't know,
-say Jack will follow up and give ${SITE.email}.
+say Jack will follow up and send them to ${SITE.bookingUrl}.
 
 Keep responses under 4 sentences unless the user explicitly asks for more
 detail.`;
@@ -52,7 +52,7 @@ function fallbackReply(): string {
   return (
     `I can't answer live right now. Builds run ${PRICE_RANGE} across ${SERVICE_TIERS.length} tiers ` +
     `(${TIER_NAMES}), live in 14 days or the deposit comes back. ` +
-    `Book a 15-minute look at ${SITE.bookingUrl} or email ${SITE.email}.`
+    `Book at ${SITE.bookingUrl}.`
   );
 }
 

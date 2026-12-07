@@ -48,13 +48,15 @@ const EMPTY: FormState = {
 export function IntakeForm({
   sku,
   prefilledEmail,
+  source = "intake-form",
 }: {
   sku?: string;
   prefilledEmail?: string;
+  source?: string;
 }) {
   const [state, setState] = useState<FormState>(EMPTY);
   const [status, setStatus] = useState<
-    "idle" | "submitting" | "success" | "error"
+    "idle" | "submitting" | "saved" | "unsaved" | "error"
   >("idle");
   const [errorMessage, setErrorMessage] = useState<string>("");
 
@@ -119,19 +121,23 @@ export function IntakeForm({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          source: "intake-form",
+          source,
           submission_id: `web-${Date.now()}`,
           sku: sku || null,
           fields: state,
         }),
       });
 
-      if (!res.ok) {
-        const text = await res.text();
-        throw new Error(text || `Server returned ${res.status}`);
+      const data = (await res.json().catch(() => null)) as {
+        stored?: boolean;
+      } | null;
+
+      if (!res.ok || !data?.stored) {
+        setStatus("unsaved");
+        return;
       }
 
-      setStatus("success");
+      setStatus("saved");
       track("intake_submitted", { sku: sku ?? "none" });
       try {
         localStorage.removeItem(DRAFT_KEY);
@@ -144,19 +150,23 @@ export function IntakeForm({
     }
   }
 
-  if (status === "success") {
+  if (status === "saved" || status === "unsaved") {
     return (
       <div role="status" aria-live="polite" className="cin-form-status">
-        <div className="cin-kicker">Intake received</div>
-        <h2>We&rsquo;ve got it.</h2>
+        <div className="cin-kicker">
+          {status === "saved" ? "Saved" : "Not saved"}
+        </div>
+        <h2>{status === "saved" ? "We have it." : "This didn’t save."}</h2>
         <p>
-          Build starts now. You&rsquo;ll get a preview URL in your inbox within
-          24 hours. Questions go to{" "}
-          <a className="underline font-semibold" href="/book">
-            the booking page
-          </a>
-          .
+          {status === "saved"
+            ? "Your details are stored. We’ll follow up at the email you entered."
+            : "Send the form again. hello@day14.us is not receiving mail, and this site doesn’t publish a phone number."}
         </p>
+        {status === "unsaved" ? (
+          <button type="button" className="cin-btn cin-btn-glow" onClick={() => setStatus("idle")}>
+            Back to the form
+          </button>
+        ) : null}
       </div>
     );
   }
@@ -304,8 +314,7 @@ export function IntakeForm({
 
       {status === "error" && (
         <div id="intake-error" role="alert" className="cin-form-error">
-          {errorMessage || "Something went wrong."} Try again in a moment, or
-          email hello@day14.us.
+          {errorMessage || "Something went wrong."} Send the form again.
         </div>
       )}
 

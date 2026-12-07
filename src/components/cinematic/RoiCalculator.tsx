@@ -177,7 +177,7 @@ export function RoiCalculator({ initialTrade }: { initialTrade?: string } = {}) 
         </p>
 
         <div className="cin-roi-cta">
-          <a href="#book" className="cin-btn cin-btn-solid" data-cta="book_roi">
+          <a href="/book" className="cin-btn cin-btn-solid" data-cta="book_roi">
             See it run on your business
           </a>
         </div>

@@ -23,7 +23,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { SITE } from "@/lib/site";
+import { bookingLink } from "@/lib/site";
 import { prefersReducedData } from "./motion";
 
 /** Fraction of the first viewport to scroll before the bar appears. */
@@ -77,9 +77,7 @@ export function StickyCTA() {
     >
       <a
         className="cin-btn cin-btn-glow"
-        href={SITE.bookingUrl}
-        target="_blank"
-        rel="noopener noreferrer"
+        {...bookingLink()}
         tabIndex={visible ? 0 : -1}
         data-mag
         data-cta="book_sticky"

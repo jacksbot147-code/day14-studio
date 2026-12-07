@@ -12,8 +12,6 @@
 
 import { NextRequest } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-server";
-import { logAction } from "@/lib/work-register";
-import { writeBrandInbox } from "@/lib/brand-inbox";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -86,13 +84,24 @@ export async function POST(req: NextRequest) {
     return new Response("Business name is required", { status: 400 });
   }
 
-  // Record to Supabase events (idempotency + audit)
-  const sb = supabaseAdmin();
   const submissionId =
     body.submission_id || `intake-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
-  await sb.from("events").insert({
+  // Vercel’s filesystem is read-only. The lead lives in Supabase `events`
+  // (kind intake-submitted). No local inbox or work-register write.
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return Response.json({
+      ok: false,
+      stored: false,
+      submission_id: submissionId,
+      reason: "not_configured",
+    });
+  }
+
+  const sb = supabaseAdmin();
+  const { error } = await sb.from("events").insert({
     kind: "intake-submitted",
+    agent: "intake-form",
     payload: {
       submission_id: submissionId,
       source: body.source || "intake-form",
@@ -100,38 +109,22 @@ export async function POST(req: NextRequest) {
       email,
       company,
       fields: body.fields,
-      ip,
     },
   });
 
-  await logAction({
-    action_phrase: `intake form submitted by ${company} (${email})`,
-    context: `intake-${submissionId}`,
-    invoked_skill: "intake-parser",
-    notes: body.sku ? `sku=${body.sku}` : "no_sku",
-  });
-
-  // Land in the day14 tenant inbox so the unified Approvals queue sees it.
-  const inboxResult = await writeBrandInbox({
-    tenant: "day14",
-    kind: "contact",
-    payload: {
+  if (error) {
+    console.error("[intake] supabase insert failed:", error.message);
+    return Response.json({
+      ok: false,
+      stored: false,
       submission_id: submissionId,
-      source: body.source || "intake-form",
-      sku: body.sku || null,
-      email,
-      company,
-      fields: body.fields,
-      ip,
-    },
-  });
-  if (!inboxResult.ok) {
-    console.log(`[intake] inbox write failed: ${inboxResult.error || "unknown"}`);
+      reason: "write_failed",
+    });
   }
 
   return Response.json({
-    received: true,
+    ok: true,
+    stored: true,
     submission_id: submissionId,
-    message: "Got it — your build kicks off now.",
   });
 }

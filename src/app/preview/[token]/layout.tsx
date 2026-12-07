@@ -110,7 +110,7 @@ export default function PreviewLayout({
           for {name} — not live yet.
         </span>
         <a
-          href="https://cal.com/day14/intro"
+          href="/book"
           target="_blank"
           rel="noopener noreferrer"
           data-cta="book_preview_ribbon"

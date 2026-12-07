@@ -2,23 +2,17 @@ import { CanvasField } from "@/components/cinematic/CanvasField";
 import { Nav } from "@/components/cinematic/Nav";
 import { SiteFooter } from "@/components/cinematic/SiteFooter";
 import { Reveal } from "@/components/cinematic/Reveal";
-import { CalInline } from "@/components/cal-inline";
-import { SITE } from "@/lib/site";
+import { IntakeForm } from "@/app/intake/intake-form";
 
 export const metadata = {
   title: "Book a call",
   description:
-    "Pick a 15-minute intro call. No prep needed — bring your business and a rough idea of what you want shipped.",
+    "Tell us about your business. This form is how you book a Day14 build.",
 };
 
-// The Cal link is the path after cal.com/ — derived from the canonical
-// bookingUrl so there's one source of truth.
-const CAL_LINK = SITE.bookingUrl.replace(/^https?:\/\/(app\.)?cal\.com\//, "");
-
 /**
- * /book — the Cal.com booking page. Re-themed onto the cinematic shell
- * (block 9/10) so the chrome matches every other route. The embedded scheduler
- * lives in <CalInline> (client) and is unchanged.
+ * /book is the intake form. A live scheduler can be switched on later via
+ * EXTERNAL_BOOKING_URL in src/lib/site.ts; this page stays the form.
  */
 export default function BookPage() {
   return (
@@ -29,24 +23,19 @@ export default function BookPage() {
       <main id="main" className="cin-detail">
         <header className="cin-detail-hero">
           <Reveal as="div" className="cin-kicker">
-            15-minute intro call
+            Book a build
           </Reveal>
           <Reveal as="h1" delayStep={1} className="cin-detail-h1">
-            Pick a 15-minute time.
+            Tell us about the business.
           </Reveal>
           <Reveal as="p" delayStep={2} className="cin-detail-lede">
-            No prep. Bring your business. On the call we pick the tier and the
-            date. Prefer email? <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
-            If the scheduler below doesn&rsquo;t load,{" "}
-            <a href={SITE.bookingUrl} target="_blank" rel="noopener noreferrer">
-              open it on Cal.com
-            </a>
-            .
+            This form is how you book. Email, your name, and the business name
+            are required. The rest can wait.
           </Reveal>
         </header>
 
         <section className="cin-detail-block">
-          <CalInline calLink={CAL_LINK} theme="dark" />
+          <IntakeForm source="book-page" />
         </section>
       </main>
 

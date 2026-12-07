@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { SITE } from "@/lib/site";
 
 import { Nav } from "@/components/cinematic/Nav";
 import { CanvasField } from "@/components/cinematic/CanvasField";
@@ -94,7 +95,7 @@ export default function PlatformCapabilityPage({
           </Reveal>
           <Reveal as="div" delayStep={3} className="cin-hcta cin-detail-cta">
             <a
-              href="https://cal.com/day14/intro"
+              href={SITE.bookingUrl}
               className="cin-btn cin-btn-solid"
               data-cta="book_platform_detail"
             >
@@ -225,14 +226,14 @@ export default function PlatformCapabilityPage({
           </Reveal>
           <Reveal as="div" delayStep={2} className="cin-hcta">
             <a
-              href="https://cal.com/day14/intro"
+              href={SITE.bookingUrl}
               className="cin-btn cin-btn-solid"
               data-cta="book_platform_final"
             >
               Book 15 minutes
             </a>
-            <a href="mailto:hello@day14.us" className="cin-btn">
-              hello@day14.us
+            <a href="/book" className="cin-btn">
+              Use the booking form
             </a>
           </Reveal>
         </section>

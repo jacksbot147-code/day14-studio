@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { CAPABILITY_DETAILS } from "@/components/cinematic/capabilityDetail";
 
-const BASE = "https://day14.us";
+const BASE = "https://www.day14.us";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();

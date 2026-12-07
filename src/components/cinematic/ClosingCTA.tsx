@@ -30,12 +30,11 @@ export function ClosingCTA() {
       </Reveal>
 
       <Reveal as="p" delayStep={1} className="cin-close-note">
-        On the call we pick the tier and the date. No prep. If email is easier,{" "}
-        <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+        On the call we pick the tier and the date. No prep. The form is how you book.
       </Reveal>
 
       <Reveal className="cin-close-cta" delayStep={2}>
-        <a className="cin-btn cin-btn-glow" href="/book" data-cta="book_close">
+        <a className="cin-btn cin-btn-glow" href={SITE.bookingUrl} data-cta="book_close">
           Book a 15-minute call
         </a>
       </Reveal>

@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       { userAgent: "*", allow: "/", disallow: ["/admin/", "/api/", "/dashboard/"] },
     ],
-    sitemap: "https://day14.us/sitemap.xml",
-    host: "https://day14.us",
+    sitemap: "https://www.day14.us/sitemap.xml",
+    host: "https://www.day14.us",
   };
 }

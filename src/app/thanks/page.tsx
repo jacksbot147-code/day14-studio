@@ -130,11 +130,8 @@ export default function ThanksPage({
             Questions before you sit down with the intake form?
           </Reveal>
           <Reveal as="p" delayStep={1} className="cin-detail-body">
-            Email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> or book a
-            follow-up call at{" "}
-            <a href={SITE.bookingUrl}>
-              {SITE.bookingUrl.replace(/^https?:\/\//, "")}
-            </a>
+            Use the{" "}
+            <a href="/book">booking form</a>
             .
           </Reveal>
           <Reveal as="div" delayStep={2} className="cin-hcta">

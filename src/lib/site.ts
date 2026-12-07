@@ -13,11 +13,30 @@
 
 import { SERVICE_TIERS } from "./pricing";
 
+/**
+ * Live scheduler. Leave this empty until a real booking URL exists.
+ * Every booking CTA reads SITE.bookingUrl, which falls back to /book.
+ */
+export const EXTERNAL_BOOKING_URL: string = "";
+
+/** Props for a booking link. External schedulers open in a new tab; /book stays here. */
+export function bookingLink(): {
+  href: string;
+  target?: "_blank";
+  rel?: "noopener noreferrer";
+} {
+  const href = EXTERNAL_BOOKING_URL || "/book";
+  if (href.startsWith("http")) {
+    return { href, target: "_blank", rel: "noopener noreferrer" };
+  }
+  return { href };
+}
+
 export const SITE = {
   brand: "Day14",
   tagline: "Real business platforms, owned by you. Built in 14 days.",
   domain: "day14.us",
-  bookingUrl: "https://cal.com/day14/intro",
+  bookingUrl: EXTERNAL_BOOKING_URL || "/book",
   email: "hello@day14.us",
   ownerHandle: "Jack",
   location: "Southwest Florida",
