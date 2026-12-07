@@ -4,12 +4,12 @@
  */
 
 import { SERVICE_TIERS, GEO_TIERS, GEO_FOUNDING } from "@/lib/pricing";
-import { SITE } from "@/lib/site";
+import { CANONICAL_ORIGIN, SITE } from "@/lib/site";
 
 export const dynamic = "force-static";
 
 export async function GET(): Promise<Response> {
-  const base = `https://${SITE.domain}`;
+  const base = CANONICAL_ORIGIN;
 
   const serviceLines = SERVICE_TIERS.map((t) => {
     const setup = t.setup === null ? t.setupLabel : `$${t.setup.toLocaleString("en-US")} build`;
@@ -63,8 +63,7 @@ Founding rate: first 3 clients, $${GEO_FOUNDING.monthly}/mo locked 12 months. De
 
 ## Contact
 
-- Book a call: ${SITE.bookingUrl}
-- Email: ${SITE.email}
+- Reach us through the contact form: ${base}/book
 - Site: ${base}
 `;
 

@@ -41,6 +41,7 @@ export function generateMetadata({
     openGraph: {
       title: d.metaTitle,
       description: d.metaDescription,
+      url: `/platform/${d.id}`,
       type: "article",
     },
     twitter: {

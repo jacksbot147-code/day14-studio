@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 
-import { SITE } from "@/lib/site";
 import { CinematicPage } from "@/components/cinematic/CinematicPage";
 import { Reveal } from "@/components/cinematic/Reveal";
 
@@ -20,6 +19,7 @@ export const metadata: Metadata = {
   description:
     "How Day14 handles your data. Short version: we collect the minimum, we don’t sell it, you can delete it.",
   alternates: { canonical: "/privacy" },
+  openGraph: { url: "/privacy" },
 };
 
 const UPDATED = "May 19, 2026";
@@ -98,7 +98,7 @@ export default function PrivacyPage() {
 
         <h2>Your rights</h2>
         <p>
-          Email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> and we will:
+          <a href="/book">Reach us through the contact form</a> and we will:
         </p>
         <ul>
           <li>Send you everything we have about you within 7 days.</li>
@@ -124,7 +124,7 @@ export default function PrivacyPage() {
 
         <h2>Contact</h2>
         <p>
-          Jack at <a href={`mailto:${SITE.email}`}>{SITE.email}</a>. Day14 is a
+          <a href="/book">Reach us through the contact form</a>. Day14 is a
           one-operator studio in Southwest Florida.
         </p>
       </Reveal>

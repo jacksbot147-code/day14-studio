@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import { CanvasField } from "@/components/cinematic/CanvasField";
 import { Nav } from "@/components/cinematic/Nav";
 import { SiteFooter } from "@/components/cinematic/SiteFooter";
@@ -13,6 +15,11 @@ import { ScopeCalculator } from "./scope-calculator";
  * other route. The interactive calculator lives in ./scope-calculator.tsx
  * (client) and is unchanged here; it reads its prices from pricing.ts.
  */
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/calculator" },
+  openGraph: { url: "/calculator" },
+};
 
 export default function CalculatorPage() {
   return (

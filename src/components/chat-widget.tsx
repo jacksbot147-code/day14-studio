@@ -103,7 +103,8 @@ export function ChatWidget() {
         aria-expanded={open}
         onClick={toggle}
         className={cn(
-          "group fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm font-medium text-[var(--cin-ink)]",
+          "group fixed bottom-4 right-4 z-50 inline-flex h-11 w-11 items-center justify-center gap-2 rounded-full text-sm font-medium text-[var(--cin-ink)]",
+          "sm:bottom-5 sm:right-5 sm:h-auto sm:w-auto sm:px-4 sm:py-3",
           "border border-[var(--cin-line)] bg-[var(--cin-bg)]/80 backdrop-blur-md shadow-[0_8px_30px_rgba(0,0,0,0.45)]",
           "transition hover:border-[var(--cin-accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cin-accent)]",
         )}
@@ -112,7 +113,7 @@ export function ChatWidget() {
           <span className="absolute inset-0 rounded-full bg-[var(--cin-cyan)]" />
           <span className="cin-chat-ping absolute -inset-1 rounded-full bg-[var(--cin-cyan)]/40" />
         </span>
-        {open ? "Close" : "Ask anything"}
+        <span className="hidden sm:inline">{open ? "Close" : "Ask anything"}</span>
       </button>
 
       {/* Panel — dark glass */}

@@ -1,4 +1,4 @@
-import { SITE, PITCH } from "@/lib/site";
+import { CANONICAL_ORIGIN, SITE, PITCH } from "@/lib/site";
 import { SERVICE_TIERS } from "@/lib/pricing";
 
 /**
@@ -20,7 +20,7 @@ import { SERVICE_TIERS } from "@/lib/pricing";
  *     Southwest Florida, with areaServed + an OfferCatalog of the build tiers.
  */
 
-const BASE = `https://${SITE.domain}`;
+const BASE = CANONICAL_ORIGIN;
 
 // SW Florida service area — the towns Day14 builds for. Named explicitly so
 // "near me" / city-level queries can match.

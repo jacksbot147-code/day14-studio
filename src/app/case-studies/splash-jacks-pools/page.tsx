@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { SITE } from "@/lib/site";
+import { bookingLink } from "@/lib/site";
 import { CanvasField } from "@/components/cinematic/CanvasField";
 import { Nav } from "@/components/cinematic/Nav";
 import { SiteFooter } from "@/components/cinematic/SiteFooter";
@@ -37,6 +37,7 @@ export const metadata: Metadata = {
   title: `${CASE.name} — case study`,
   description: `How Day14 shipped a full platform (marketing + portal + admin app + billing) for ${CASE.name} in ${CASE.timeline} — the live, paying field-service flagship.`,
   alternates: { canonical: "/case-studies/splash-jacks-pools" },
+  openGraph: { url: "/case-studies/splash-jacks-pools" },
 };
 
 const SURFACES: Array<{ tag: string; name: string; body: string }> = [
@@ -118,9 +119,7 @@ export default function CaseStudyPage() {
               Open {new URL(CASE.url).host} ↗
             </a>
             <a
-              href={SITE.bookingUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              {...bookingLink()}
               className="cin-btn"
               data-cta="book_splash_hero"
             >

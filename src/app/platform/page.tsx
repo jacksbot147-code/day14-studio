@@ -17,6 +17,7 @@ export const metadata: Metadata = {
   description:
     "Marketing site, online booking, customer portal, payments, scheduling, an admin app, an AI assistant, and automated SMS/email — one platform for service businesses.",
   alternates: { canonical: "/platform" },
+  openGraph: { url: "/platform" },
 };
 
 export default function PlatformIndexPage() {

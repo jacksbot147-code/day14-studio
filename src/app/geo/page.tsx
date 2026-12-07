@@ -9,7 +9,7 @@ import { ClosingCTA } from "@/components/cinematic/ClosingCTA";
 import { PriceScramble } from "@/components/cinematic/PriceScramble";
 import { GEO_TIERS, GEO_FOUNDING, type GeoTier } from "@/lib/pricing";
 import { GEO_FAQ, GEO_PROMPT_COUNT } from "@/lib/geo-content";
-import { SITE } from "@/lib/site";
+import { CANONICAL_ORIGIN, SITE } from "@/lib/site";
 
 /**
  * /geo — GEO (Generative Engine Optimization), the third service line.
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,
-    url: `https://${SITE.domain}/geo`,
+    url: `${CANONICAL_ORIGIN}/geo`,
     siteName: SITE.brand,
     type: "website",
   },
@@ -63,7 +63,7 @@ function serviceJsonLd() {
     provider: {
       "@type": "Organization",
       name: SITE.brand,
-      url: `https://${SITE.domain}`,
+      url: CANONICAL_ORIGIN,
     },
     areaServed: "Southwest Florida",
     offers: GEO_TIERS.map((t) => ({

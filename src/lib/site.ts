@@ -32,6 +32,9 @@ export function bookingLink(): {
   return { href };
 }
 
+/** Canonical host. The apex redirects here; sitemap, canonical, and OG use this. */
+export const CANONICAL_ORIGIN = "https://www.day14.us";
+
 export const SITE = {
   brand: "Day14",
   tagline: "Real business platforms, owned by you. Built in 14 days.",

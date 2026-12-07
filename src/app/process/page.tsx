@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { SITE } from "@/lib/site";
+import { CANONICAL_ORIGIN, SITE, bookingLink } from "@/lib/site";
 import { CanvasField } from "@/components/cinematic/CanvasField";
 import { Nav } from "@/components/cinematic/Nav";
 import { SiteFooter } from "@/components/cinematic/SiteFooter";
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,
-    url: `https://${SITE.domain}/process`,
+    url: `${CANONICAL_ORIGIN}/process`,
     siteName: SITE.brand,
     type: "website",
   },
@@ -228,9 +228,7 @@ export default function ProcessPage() {
           </Reveal>
           <Reveal as="div" delayStep={3} className="cin-hcta cin-detail-cta">
             <a
-              href={SITE.bookingUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              {...bookingLink()}
               className="cin-btn cin-btn-solid"
               data-cta="book_process_hero"
             >

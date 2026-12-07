@@ -8,6 +8,8 @@ export const metadata = {
   title: "Book a call",
   description:
     "Tell us about your business. This form is how you book a Day14 build.",
+  alternates: { canonical: "/book" },
+  openGraph: { url: "/book" },
 };
 
 /**

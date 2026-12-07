@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { SITE } from "@/lib/site";
+import { bookingLink } from "@/lib/site";
 import { SERVICE_TIERS } from "@/lib/pricing";
 import { CinematicPage } from "@/components/cinematic/CinematicPage";
 import { Reveal } from "@/components/cinematic/Reveal";
@@ -25,6 +25,7 @@ export const metadata: Metadata = {
   description:
     "Launch by Day 14 or your deposit refunds in full. The full policy.",
   alternates: { canonical: "/refunds" },
+  openGraph: { url: "/refunds" },
 };
 
 // Per-tier guarantee windows. Prices come from pricing.ts (SERVICE_TIERS).
@@ -101,7 +102,7 @@ export default function RefundsPage() {
 
         <h2>How to request a refund</h2>
         <p>
-          Email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> with your
+          <a href="/book">Reach us through the contact form</a> with your
           order form ID. We refund via the original payment method within 7
           business days.
         </p>
@@ -119,9 +120,7 @@ export default function RefundsPage() {
         >
           <a
             className="cin-btn cin-btn-solid"
-            href={SITE.bookingUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+            {...bookingLink()}
           >
             Book intro call
           </a>

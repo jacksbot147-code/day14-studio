@@ -30,6 +30,7 @@ export const metadata: Metadata = {
   description:
     "Common questions about Day14: pricing, ownership, AI agents, timelines, cancellation, technical stack.",
   alternates: { canonical: "/faq" },
+  openGraph: { url: "/faq" },
 };
 
 const FAQS: { q: string; a: string }[] = [

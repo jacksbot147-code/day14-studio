@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 
-import { SITE } from "@/lib/site";
 import { CinematicPage } from "@/components/cinematic/CinematicPage";
 import { Reveal } from "@/components/cinematic/Reveal";
 
@@ -23,6 +22,7 @@ export const metadata: Metadata = {
   description:
     "The short version: you pay, we ship in 14 days, you own the code, 30-day cancel anytime.",
   alternates: { canonical: "/terms" },
+  openGraph: { url: "/terms" },
 };
 
 const UPDATED = "May 19, 2026";
@@ -60,8 +60,8 @@ export default function TermsPage() {
             month included.
           </li>
           <li>
-            Email support at <a href={`mailto:${SITE.email}`}>{SITE.email}</a>,
-            replies within 24h on business days.
+            <a href="/book">Reach us through the contact form</a>. Replies
+            within 24h on business days.
           </li>
         </ul>
 
@@ -120,7 +120,7 @@ export default function TermsPage() {
 
         <h2>Questions</h2>
         <p>
-          Email Jack at <a href={`mailto:${SITE.email}`}>{SITE.email}</a> before
+          <a href="/book">Reach us through the contact form</a> before
           signing if anything&rsquo;s unclear. We&rsquo;d rather over-explain on
           the call than have you sign confused.
         </p>

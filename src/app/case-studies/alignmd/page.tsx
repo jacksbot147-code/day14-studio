@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { SITE } from "@/lib/site";
+import { CANONICAL_ORIGIN, SITE, bookingLink } from "@/lib/site";
 import { SERVICE_TIERS } from "@/lib/pricing";
 import { CanvasField } from "@/components/cinematic/CanvasField";
 import { Nav } from "@/components/cinematic/Nav";
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: `${CASE.name} — case study`,
     description: "Credential-aware staffing, end to end. Built on Day14 OS.",
-    url: `https://${SITE.domain}/case-studies/alignmd`,
+    url: `${CANONICAL_ORIGIN}/case-studies/alignmd`,
     siteName: SITE.brand,
     type: "article",
   },
@@ -111,9 +111,7 @@ export default function CaseStudyPage() {
               Open the live platform ↗
             </a>
             <a
-              href={SITE.bookingUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              {...bookingLink()}
               className="cin-btn"
               data-cta="book_alignmd_hero"
             >

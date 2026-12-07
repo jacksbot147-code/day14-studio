@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
 import "./globals.css";
-import { SITE, PITCH } from "@/lib/site";
+import { CANONICAL_ORIGIN, SITE, PITCH } from "@/lib/site";
 import { ChatWidget } from "@/components/chat-widget";
 import { RouteTransition } from "@/components/motion/route-transition";
 
@@ -30,9 +30,7 @@ const TITLE = `${SITE.brand} — ${SITE.tagline}`;
 const DESCRIPTION = PITCH.oneLiner;
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? `https://${SITE.domain}`,
-  ),
+  metadataBase: new URL(CANONICAL_ORIGIN),
   title: {
     default: TITLE,
     template: `%s · ${SITE.brand}`,

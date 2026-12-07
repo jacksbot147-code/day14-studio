@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { SITE, PITCH, CASE_STUDIES } from "@/lib/site";
+import { SITE, PITCH, CASE_STUDIES, bookingLink } from "@/lib/site";
 import { SERVICE_TIERS } from "@/lib/pricing";
 import { CanvasField } from "@/components/cinematic/CanvasField";
 import { Nav } from "@/components/cinematic/Nav";
@@ -42,6 +42,7 @@ export const metadata: Metadata = {
   title: "About",
   description: `${SITE.brand} is one operator (${SITE.ownerHandle}) using AI agents to ship operator-built software for local service businesses — complete platforms in 14 days. Built in ${SITE.location}.`,
   alternates: { canonical: "/about" },
+  openGraph: { url: "/about" },
 };
 
 /* The honesty rail — the no-list. Just as important as what's in scope. */
@@ -78,9 +79,7 @@ export default function AboutPage() {
           </Reveal>
           <Reveal as="div" delayStep={3} className="cin-hcta cin-detail-cta">
             <a
-              href={SITE.bookingUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              {...bookingLink()}
               className="cin-btn cin-btn-solid"
               data-cta="book_about_hero"
             >

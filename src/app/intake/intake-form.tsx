@@ -160,7 +160,12 @@ export function IntakeForm({
         <p>
           {status === "saved"
             ? "Your details are stored. We’ll follow up at the email you entered."
-            : "Send the form again. hello@day14.us is not receiving mail, and this site doesn’t publish a phone number."}
+            : (
+                <>
+                  Send the form again. Reach us through the{" "}
+                  <a href="/book">contact form</a>.
+                </>
+              )}
         </p>
         {status === "unsaved" ? (
           <button type="button" className="cin-btn cin-btn-glow" onClick={() => setStatus("idle")}>
