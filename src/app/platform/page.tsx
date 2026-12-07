@@ -13,7 +13,7 @@ import { Capabilities } from "@/components/cinematic/Capabilities";
  */
 
 export const metadata: Metadata = {
-  title: "The platform — everything your service business runs on | Day14",
+  title: "The platform — everything your service business runs on",
   description:
     "Marketing site, online booking, customer portal, payments, scheduling, an admin app, an AI assistant, and automated SMS/email — one platform for service businesses.",
   alternates: { canonical: "/platform" },
@@ -24,7 +24,7 @@ export default function PlatformIndexPage() {
     <div className="cinematic" id="top">
       <CanvasField />
       <Nav linkBase="/" />
-      <main>
+      <main id="main">
         <Capabilities />
       </main>
       <SiteFooter />

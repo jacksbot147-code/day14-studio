@@ -24,29 +24,24 @@ export function ClosingCTA() {
   return (
     <section id="book" className="cin-close">
       <Reveal as="h2">
-        Watch it run.
+        Book 15 minutes.
         <br />
-        Fifteen minutes.
+        Bring your business.
       </Reveal>
 
-      <Reveal className="cin-close-cta" delayStep={1}>
-        <a
-          className="cin-btn cin-btn-solid"
-          href={SITE.bookingUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          data-mag
-          data-cta="book_close"
-        >
-          Book 15 minutes
-        </a>
-        <a className="cin-btn" href={`mailto:${SITE.email}`}>
-          {SITE.email}
+      <Reveal as="p" delayStep={1} className="cin-close-note">
+        On the call we pick the tier and the date. No prep. If email is easier,{" "}
+        <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+      </Reveal>
+
+      <Reveal className="cin-close-cta" delayStep={2}>
+        <a className="cin-btn cin-btn-glow" href="/book" data-cta="book_close">
+          Book a 15-minute call
         </a>
       </Reveal>
 
-      <Reveal as="p" className="cin-sig" delayStep={2}>
-        Jack — owner, Splash Jacks Pools · built and runs on Day14
+      <Reveal as="p" className="cin-sig" delayStep={3}>
+        Jack runs Splash Jacks Pools on this same system.
       </Reveal>
     </section>
   );

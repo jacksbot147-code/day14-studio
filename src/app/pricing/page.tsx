@@ -26,7 +26,7 @@ import { PRICING_NOTES } from "@/lib/pricing";
  */
 
 export const metadata: Metadata = {
-  title: "Pricing — Day14",
+  title: "Pricing",
   description:
     "Fixed price, fixed timeline, no SOWs. Spark, Local, Portal, or the full Platform — your build lives on Day14 OS, the same stack that runs all of mine. Every build includes 3 months of ops.",
   alternates: { canonical: "/pricing" },
@@ -70,7 +70,7 @@ export default function PricingPage() {
       <CanvasField />
       <Nav linkBase="/" />
 
-      <main>
+      <main id="main">
         {/* Hero — left-aligned editorial header in the 760px column. */}
         <header className="cin-detail">
           <Reveal as="div" className="cin-kicker">

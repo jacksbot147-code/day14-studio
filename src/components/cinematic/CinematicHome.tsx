@@ -1,22 +1,16 @@
 /**
- * cinematic/CinematicHome — the public homepage.
- *
- * Focused flow: hero, capabilities, how it works, proof, ROI, pricing, GEO,
- * closing CTA. The testimonial mounts only when a real quote exists.
+ * Homepage. Six beats, then the footer:
+ * what it is → what you get → proof → three steps → questions → price.
  */
 
 import { CanvasField } from "./CanvasField";
 import { Nav } from "./Nav";
 import { Hero } from "./Hero";
-import { Capabilities } from "./Capabilities";
-import { HowItWorks } from "./HowItWorks";
-import { StatsRow } from "./StatsRow";
-import { Testimonial } from "./Testimonial";
+import { OfferFacts } from "./OfferFacts";
 import { Proof } from "./Proof";
-import { RoiCalculator } from "./RoiCalculator";
+import { HowItWorks } from "./HowItWorks";
+import { HomeFaq } from "./HomeFaq";
 import { Pricing } from "./Pricing";
-import { GeoCallout } from "./GeoCallout";
-import { ClosingCTA } from "./ClosingCTA";
 import { SiteFooter } from "./SiteFooter";
 import { getPaymentLinks } from "@/lib/payment-links";
 
@@ -25,17 +19,13 @@ export function CinematicHome() {
     <div className="cinematic" id="top">
       <CanvasField />
       <Nav />
-      <main>
+      <main id="main">
         <Hero />
-        <Capabilities />
-        <HowItWorks />
-        <StatsRow />
-        <Testimonial />
+        <OfferFacts />
         <Proof />
-        <RoiCalculator />
+        <HowItWorks />
+        <HomeFaq />
         <Pricing links={getPaymentLinks()} />
-        <GeoCallout />
-        <ClosingCTA />
       </main>
       <SiteFooter />
     </div>

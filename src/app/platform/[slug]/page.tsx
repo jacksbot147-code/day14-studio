@@ -72,7 +72,7 @@ export default function PlatformCapabilityPage({
       <CanvasField />
       <Nav linkBase={HOME} />
 
-      <main className="cin-detail">
+      <main id="main" className="cin-detail">
         <Reveal as="nav" className="cin-detail-crumb" aria-label="Breadcrumb">
           <a href={`${HOME}#capabilities`}>← The platform</a>
         </Reveal>

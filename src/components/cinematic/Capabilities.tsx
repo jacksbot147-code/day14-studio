@@ -123,9 +123,7 @@ export function Capabilities() {
               </span>
               <h3 className="cin-cap-title">{title}</h3>
               <p className="cin-cap-desc">{description}</p>
-              <span className="cin-cap-more" aria-hidden="true">
-                How it works →
-              </span>
+              <span className="cin-cap-more">How it works</span>
             </a>
           </Reveal>
         ))}

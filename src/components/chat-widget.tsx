@@ -93,7 +93,7 @@ export function ChatWidget() {
       {/* Trigger — dark glass pill, cyan live dot */}
       <button
         type="button"
-        aria-label={open ? "Close chat" : "Open chat"}
+        aria-label={open ? "Close" : "Ask anything"}
         aria-expanded={open}
         onClick={toggle}
         className={cn(
@@ -104,14 +104,17 @@ export function ChatWidget() {
       >
         <span className="relative inline-block h-1.5 w-1.5">
           <span className="absolute inset-0 rounded-full bg-[var(--cin-cyan)]" />
-          <span className="absolute -inset-1 animate-ping rounded-full bg-[var(--cin-cyan)]/40" />
+          <span className="cin-chat-ping absolute -inset-1 rounded-full bg-[var(--cin-cyan)]/40" />
         </span>
         {open ? "Close" : "Ask anything"}
       </button>
 
       {/* Panel — dark glass */}
       <div
-        aria-hidden={!open}
+        role={open ? "dialog" : undefined}
+        aria-modal={open ? true : undefined}
+        aria-label="Ask anything"
+        hidden={!open}
         className={cn(
           "fixed bottom-20 right-5 z-50 w-[min(380px,calc(100vw-2.5rem))] origin-bottom-right overflow-hidden rounded-2xl",
           "border border-[var(--cin-line)] bg-[var(--cin-bg)]/95 text-[var(--cin-ink)] backdrop-blur-xl",

@@ -12,8 +12,8 @@ export default function OG() {
         style={{
           width: "100%",
           height: "100%",
-          background: "#F8F6F1",
-          color: "#0B0B0A",
+          background: "#07080C",
+          color: "#E7E2D6",
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
@@ -33,8 +33,8 @@ export default function OG() {
               width: 56,
               height: 56,
               borderRadius: 8,
-              background: "#0B0B0A",
-              color: "#F8F6F1",
+              background: "#FF5C28",
+              color: "#140800",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -65,7 +65,7 @@ export default function OG() {
           <div
             style={{
               fontSize: 28,
-              color: "#4A4A43",
+              color: "#C8C2B4",
               fontWeight: 500,
               maxWidth: 980,
               lineHeight: 1.3,
