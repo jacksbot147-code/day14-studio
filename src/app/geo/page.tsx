@@ -318,7 +318,7 @@ export default function GeoPage() {
                 </ul>
                 <a
                   className={`cin-card-cta${tier.featured ? "" : " cin-card-cta-ghost"}`}
-                  href="#book"
+                  href="/book"
                   data-cta={`geo_book_${tier.slug}`}
                 >
                   Book a 15-min look →
@@ -333,7 +333,7 @@ export default function GeoPage() {
               "Essentials"}{" "}
             at ${GEO_FOUNDING.monthly}/mo, locked for 12 months, in exchange
             for a testimonial and case-study rights.{" "}
-            <a href="#book">Take a slot.</a>
+            <a href="/book">Take a slot.</a>
           </Reveal>
         </section>
 

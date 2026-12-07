@@ -9,6 +9,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { bookingLink } from "@/lib/site";
 
 const LINKS = [
   { href: "/platform", label: "Platform" },
@@ -79,7 +80,7 @@ export function Nav({ linkBase = "" }: { linkBase?: string } = {}) {
           );
         })}
       </div>
-      <a href="/book" className="cin-btn cin-btn-glow" data-cta="book_nav" aria-current={pathname === "/book" ? "page" : undefined}>
+      <a {...bookingLink()} className="cin-btn cin-btn-glow" data-cta="book_nav" aria-current={pathname === "/book" ? "page" : undefined}>
         Book a call
       </a>
       <button

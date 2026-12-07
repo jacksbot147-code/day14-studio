@@ -17,6 +17,7 @@
  */
 
 import { SERVICE_TIERS, type ServiceTier } from "@/lib/pricing";
+import { bookingLink } from "@/lib/site";
 import { Reveal } from "./Reveal";
 import { PriceScramble } from "./PriceScramble";
 
@@ -100,7 +101,7 @@ export function Pricing({ links = {} }: { links?: Record<string, string> }) {
             ) : (
               <a
                 className={tier.featured ? "cin-card-cta" : "cin-card-cta cin-card-cta-ghost"}
-                href="/book"
+                {...bookingLink()}
                 data-cta={`book_${tier.slug}`}
               >
                 Book a 15-minute call
@@ -112,7 +113,7 @@ export function Pricing({ links = {} }: { links?: Record<string, string> }) {
 
       <p className="cin-platform">
         Need the admin app too?{" "}
-        <a href="/book">Book a 15-minute call</a>. Other questions are on the{" "}
+        <a {...bookingLink()}>Book a 15-minute call</a>. Other questions are on the{" "}
         <a href="/faq">FAQ</a>.
       </p>
     </section>

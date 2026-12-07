@@ -4,7 +4,7 @@
  */
 
 import Image from "next/image";
-import { SITE } from "@/lib/site";
+import { SITE, bookingLink } from "@/lib/site";
 
 export function Hero() {
   return (
@@ -21,7 +21,7 @@ export function Hero() {
           Splash Jacks Pools on this same system.
         </p>
         <div className="cin-hero-actions">
-          <a href="/book" className="cin-btn cin-btn-glow" data-cta="book_hero">
+          <a {...bookingLink()} className="cin-btn cin-btn-glow" data-cta="book_hero">
             Book a 15-minute call
           </a>
         </div>
