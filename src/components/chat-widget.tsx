@@ -114,7 +114,7 @@ export function ChatWidget() {
         role={open ? "dialog" : undefined}
         aria-modal={open ? true : undefined}
         aria-label="Ask anything"
-        aria-hidden={!open}
+        hidden={!open}
         className={cn(
           "fixed bottom-20 right-5 z-50 w-[min(380px,calc(100vw-2.5rem))] origin-bottom-right overflow-hidden rounded-2xl",
           "border border-[var(--cin-line)] bg-[var(--cin-bg)]/95 text-[var(--cin-ink)] backdrop-blur-xl",

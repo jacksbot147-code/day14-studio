@@ -2149,7 +2149,7 @@
   font-size: 14px;
   text-decoration: none;
   background: var(--cin-accent);
-  color: #001018;
+  color: var(--color-accent-ink);
   border: 1px solid var(--cin-accent);
   transition:
     transform 0.35s var(--cin-ease),
@@ -3809,6 +3809,132 @@ body:has(.cinematic) {
 /* The chat launcher sits in the corner. Give the footer room under it. */
 .cinematic .cin-footer {
   padding-bottom: calc(48px + 4.5rem);
+}
+
+/* Quiet pages: the photograph is a frame, not a backdrop for the type. */
+.cinematic .cin-hero {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  justify-content: start;
+  gap: 3rem;
+  text-align: left;
+  padding: 7rem var(--cin-gutter) 4.5rem;
+  background: var(--color-dominant);
+  overflow: visible;
+}
+.cinematic .cin-hero-frame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #101218;
+}
+.cinematic .cin-hero-img {
+  object-fit: cover;
+  object-position: 72% center;
+}
+.cinematic .cin-hero .cin-status {
+  display: inline-flex;
+  margin: 0 0 1.25rem;
+  max-width: none;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  line-height: 1.3;
+  color: var(--cin-mut);
+}
+.cinematic .cin-hero h1 {
+  max-width: 12ch;
+}
+.cinematic .cin-hero-actions .cin-btn {
+  min-height: 44px;
+}
+.cinematic .cin-offer-list {
+  grid-template-columns: 1fr 1fr;
+}
+.cinematic .cin-steps h2,
+.cinematic .cin-proof-h {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  margin: 0 0 1.5rem;
+}
+.cinematic .cin-step-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+.cinematic .cin-step-list li {
+  border-top: 1px solid var(--cin-line);
+  padding-top: 1rem;
+}
+.cinematic .cin-step-list span {
+  font-family: var(--cin-font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: var(--cin-faint);
+}
+.cinematic .cin-step-list h3 {
+  margin: 0.6rem 0 0.4rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.cinematic .cin-step-list p {
+  margin: 0;
+  color: var(--cin-mut);
+  max-width: 36ch;
+  line-height: 1.5;
+}
+.cinematic .cin-close h2 {
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  font-weight: 500;
+  line-height: 1.05;
+  max-width: 16ch;
+}
+.cinematic .cin-platform a {
+  color: var(--cin-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 800px) {
+  .cinematic .cin-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 5.5rem 1.25rem 3rem;
+  }
+  .cinematic .cin-hero-frame {
+    order: -1;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+  }
+  .cinematic .cin-hero h1 {
+    max-width: 14ch;
+    font-size: clamp(2.15rem, 9vw, 2.75rem);
+  }
+  .cinematic .cin-hero-actions,
+  .cinematic .cin-hero-actions .cin-btn {
+    width: 100%;
+  }
+  .cinematic .cin-offer-list,
+  .cinematic .cin-step-list {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 374px) {
+  .cinematic .cin-hero,
+  .cinematic .cin-section,
+  .cinematic .cin-pricing,
+  .cinematic .cin-footer {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
 }
 
 .cinematic .cin-home-faq h2 {

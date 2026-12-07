@@ -58,10 +58,10 @@ export function Pricing({ links = {} }: { links?: Record<string, string> }) {
   return (
     <section id="pricing" className="cin-pricing">
       <Reveal as="h2" className="cin-price-h">
-        Start where it makes sense.
+        Pick a tier.
       </Reveal>
       <Reveal as="p" className="cin-price-sub" delayStep={1}>
-        One system, one bill. Move up when you&apos;re ready.
+        Fixed price. Move up later and pay only the difference.
       </Reveal>
 
       <div className="cin-cards">
@@ -89,31 +89,32 @@ export function Pricing({ links = {} }: { links?: Record<string, string> }) {
             </ul>
             {links[tier.slug] ? (
               <a
-                className="cin-card-cta"
+                className={tier.featured ? "cin-card-cta" : "cin-card-cta cin-card-cta-ghost"}
                 href={links[tier.slug]}
                 target="_blank"
                 rel="noopener noreferrer"
                 data-cta={`buy_${tier.slug}`}
               >
-                Get started →
+                Get started
               </a>
             ) : (
               <a
-                className="cin-card-cta cin-card-cta-ghost"
-                href="#book"
+                className={tier.featured ? "cin-card-cta" : "cin-card-cta cin-card-cta-ghost"}
+                href="/book"
                 data-cta={`book_${tier.slug}`}
               >
-                Book a 15-min look →
+                Book a 15-minute call
               </a>
             )}
           </Reveal>
         ))}
       </div>
 
-      <Reveal as="p" className="cin-platform">
-        Need the full software business — admin app, billing, the works?{" "}
-        <a href="#book">Platform — let&apos;s talk.</a>
-      </Reveal>
+      <p className="cin-platform">
+        Need the admin app too?{" "}
+        <a href="/book">Book a 15-minute call</a>. Other questions are on the{" "}
+        <a href="/faq">FAQ</a>.
+      </p>
     </section>
   );
 }
