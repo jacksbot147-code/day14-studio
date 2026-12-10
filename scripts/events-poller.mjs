@@ -2,18 +2,22 @@
 /**
  * events-poller.mjs
  *
- * Day14 OS — Supabase events table → downstream actions.
+ * Day14 OS — Day14 store events (Upstash Redis; was Supabase) → downstream actions.
  *
- * Long-running Node script that polls the `events` table for unprocessed
+ * Long-running Node script that polls the store for unprocessed
  * rows, dispatches each to the right downstream handler, marks
  * processed_at. Idempotent at the dispatch level.
  *
  * Companion to telegram-poller.mjs. Installs via
  * scripts/install-events-poller.sh as a macOS LaunchAgent.
  *
- * Environment:
- *   NEXT_PUBLIC_SUPABASE_URL
- *   SUPABASE_SERVICE_ROLE_KEY
+ * Environment (~/Documents/studio/.env.local):
+ *   KV_REST_API_URL + KV_REST_API_TOKEN   (same Upstash DB as Vercel)
+ *   or LEAD_STORE_DIR                     (local JSON store, dev only)
+ *
+ * Command budget: an empty poll is 1 Redis command (ZRANGE). The 10s→60s
+ * backoff keeps an idle month near 45K commands — well inside Upstash's
+ * free 500K/month.
  *
  * The actual downstream "actions" for the laptop-interim era are:
  *   - Write a notification to the telegram outbox (so the Telegram
@@ -29,6 +33,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
+import { openStore } from "./lib/day14-store.mjs";
 
 // ---- config ----
 const SHARED_DIR = path.join(homedir(), "Documents/businesses/_shared");
@@ -80,41 +85,8 @@ async function heartbeat() {
   );
 }
 
-// ---- supabase REST helper ----
-let SUPABASE_URL, SUPABASE_KEY;
-
-async function sbGet(query) {
-  const url = `${SUPABASE_URL}/rest/v1/${query}`;
-  const res = await fetch(url, {
-    headers: {
-      apikey: SUPABASE_KEY,
-      Authorization: `Bearer ${SUPABASE_KEY}`,
-    },
-  });
-  if (!res.ok) {
-    throw new Error(`Supabase GET ${query}: ${res.status} ${await res.text()}`);
-  }
-  return res.json();
-}
-
-async function sbPatch(query, payload) {
-  const url = `${SUPABASE_URL}/rest/v1/${query}`;
-  const res = await fetch(url, {
-    method: "PATCH",
-    headers: {
-      apikey: SUPABASE_KEY,
-      Authorization: `Bearer ${SUPABASE_KEY}`,
-      "Content-Type": "application/json",
-      Prefer: "return=minimal",
-    },
-    body: JSON.stringify(payload),
-  });
-  if (!res.ok) {
-    throw new Error(
-      `Supabase PATCH ${query}: ${res.status} ${await res.text()}`
-    );
-  }
-}
+// ---- Day14 store ----
+let STORE = null;
 
 // ---- write outbound message to telegram outbox ----
 async function queueTelegramMessage({ chat_id, text, parse_mode = "MarkdownV2", reply_markup, urgency }) {
@@ -287,7 +259,7 @@ async function handleConsolePrompt(event) {
   const repliedAt = new Date().toISOString();
 
   // Reply rides the event row — the web console polls for this.
-  await sbPatch(`events?id=eq.${event.id}`, {
+  await STORE.updateEvent(event.id, {
     payload: { ...event.payload, reply, replied_at: repliedAt, action: result?.action ?? null },
   });
 
@@ -334,9 +306,7 @@ const HANDLERS = {
 async function dispatchLoop() {
   try {
     // Fetch unprocessed events (limit 20 per cycle)
-    const events = await sbGet(
-      `events?processed_at=is.null&order=created_at.asc&limit=20`
-    );
+    const events = await STORE.listUnprocessed(20);
 
     if (events.length === 0) return "empty";
 
@@ -348,7 +318,7 @@ async function dispatchLoop() {
         } catch (err) {
           await log(`Handler ${event.kind} failed: ${err.message}`);
           // Mark with processed_by=ERROR so we can find + replay
-          await sbPatch(`events?id=eq.${event.id}`, {
+          await STORE.updateEvent(event.id, {
             processed_at: new Date().toISOString(),
             processed_by: "events-poller:ERROR",
           });
@@ -357,7 +327,7 @@ async function dispatchLoop() {
       }
 
       // Mark processed (even if no handler — acknowledge)
-      await sbPatch(`events?id=eq.${event.id}`, {
+      await STORE.updateEvent(event.id, {
         processed_at: new Date().toISOString(),
         processed_by: handler ? "events-poller" : "events-poller:no-handler",
       });
@@ -374,7 +344,7 @@ async function dispatchLoop() {
 // ---- adaptive poll scheduler ----
 // 10s base; doubles after consecutive empty polls (10 → 20 → 40 → 60s cap).
 // Resets to 10s on activity, and on recovery after an error (so a flaky
-// Supabase connection doesn't leave us stuck at the slow end).
+// store connection doesn't leave us stuck at the slow end).
 let currentIntervalMs = POLL_INTERVAL_MS;
 let lastOutcomeWasError = false;
 
@@ -414,29 +384,16 @@ function schedulePoll() {
 async function main() {
   await ensureDirs();
   const env = await loadEnv();
-  SUPABASE_URL = env.NEXT_PUBLIC_SUPABASE_URL || env.SUPABASE_URL;
-  SUPABASE_KEY = env.SUPABASE_SERVICE_ROLE_KEY;
   process.env.TELEGRAM_CHAT_ID = env.TELEGRAM_CHAT_ID; // populate for handlers
 
-  if (!SUPABASE_URL || !SUPABASE_KEY) {
+  STORE = openStore({ ...process.env, ...env });
+  if (!STORE) {
     throw new Error(
-      "SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY missing from .env.local"
+      "KV_REST_API_URL + KV_REST_API_TOKEN (or LEAD_STORE_DIR) missing from .env.local"
     );
   }
 
-  await log(`Events poller starting (poll ${POLL_INTERVAL_MS}ms)`);
-
-  // Required: the events table needs the `processed_at` + `processed_by` columns
-  // The bootstrap script + base schema doesn't include them yet; check + warn
-  try {
-    await sbGet(`events?select=processed_at&limit=1`);
-  } catch (err) {
-    await log(
-      `WARNING: events.processed_at column missing. Run this SQL in Supabase:\n` +
-        `  ALTER TABLE events ADD COLUMN IF NOT EXISTS processed_at timestamptz;\n` +
-        `  ALTER TABLE events ADD COLUMN IF NOT EXISTS processed_by text;`
-    );
-  }
+  await log(`Events poller starting (poll ${POLL_INTERVAL_MS}ms, store ${STORE.backend})`);
 
   setInterval(heartbeat, HEARTBEAT_INTERVAL_MS); // heartbeat stays flat 60s
 

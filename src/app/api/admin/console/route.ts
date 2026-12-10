@@ -5,19 +5,20 @@ import path from "node:path";
 import { homedir } from "node:os";
 import { loadEmpireState } from "@/lib/admin-state";
 import { requireAdmin } from "@/lib/require-admin";
+import { day14Store, storeConfigured } from "@/lib/day14-store";
 
 /**
  * /api/admin/console — the API behind the Console page (see
  * docs/admin-console-spec.md).
  *
  * GET  → runtime vitals + the last 15 console-prompt exchanges.
- * POST → { text } → INSERT a `console-prompt` event into Supabase.
+ * POST → { text } → append a `console-prompt` event to the Day14 store.
  *        The mini's events-poller picks it up (≤10s), runs it through
  *        bot-brain's processIncomingMessage (the same brain Telegram
- *        uses), and PATCHes the reply back onto the event row.
+ *        uses), and writes the reply back onto the event.
  *
- * Transport is Supabase (not the local filesystem) so the console works
- * identically from the hosted Vercel admin and the mini's localhost.
+ * Transport is the Day14 store (Upstash Redis; was Supabase) so the console
+ * works identically from the hosted Vercel admin and the mini's localhost.
  */
 
 export const runtime = "nodejs";
@@ -25,28 +26,6 @@ export const dynamic = "force-dynamic";
 
 const SHARED = path.join(homedir(), "Documents", "businesses", "_shared");
 const PROMPT_MAX = 2000;
-
-function supabase(): { url: string; key: string } | null {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) return null;
-  return { url, key };
-}
-
-async function sbFetch(pathQuery: string, init?: RequestInit): Promise<Response> {
-  const sb = supabase();
-  if (!sb) throw new Error("Supabase not configured (SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY)");
-  return fetch(`${sb.url}/rest/v1/${pathQuery}`, {
-    ...init,
-    headers: {
-      apikey: sb.key,
-      Authorization: `Bearer ${sb.key}`,
-      "Content-Type": "application/json",
-      ...(init?.headers ?? {}),
-    },
-    cache: "no-store",
-  });
-}
 
 interface Vital {
   name: string;
@@ -101,24 +80,24 @@ export async function GET(req: NextRequest) {
   const register = await readWorkRegisterTail();
 
   let thread: unknown[] = [];
-  let supabaseOk = false;
-  let supabaseError: string | null = null;
-  if (supabase()) {
+  let storeOk = false;
+  let storeError: string | null = null;
+  if (storeConfigured()) {
     try {
-      const res = await sbFetch(
-        `events?kind=eq.console-prompt&order=created_at.desc&limit=15&select=id,created_at,payload,processed_at,processed_by`
-      );
-      if (res.ok) {
-        thread = await res.json();
-        supabaseOk = true;
-      } else {
-        supabaseError = `${res.status}: ${(await res.text().catch(() => "")).slice(0, 300)}`;
-      }
+      const rows = await day14Store().listEvents({ kind: "console-prompt", limit: 15 });
+      thread = rows.map(({ id, created_at, payload, processed_at, processed_by }) => ({
+        id,
+        created_at,
+        payload,
+        processed_at,
+        processed_by,
+      }));
+      storeOk = true;
     } catch (err) {
-      supabaseError = err instanceof Error ? err.message : String(err);
+      storeError = err instanceof Error ? err.message : String(err);
     }
   } else {
-    supabaseError = "env missing";
+    storeError = "env missing";
   }
 
   return NextResponse.json({
@@ -126,8 +105,8 @@ export async function GET(req: NextRequest) {
     vitals_source: source,
     vitals,
     register,
-    supabase: supabaseOk,
-    supabase_error: supabaseError,
+    store: storeOk,
+    store_error: storeError,
     thread,
   });
 }
@@ -136,9 +115,9 @@ export async function POST(req: NextRequest) {
   const unauthorized = await requireAdmin(req);
   if (unauthorized) return unauthorized;
 
-  if (!supabase()) {
+  if (!storeConfigured()) {
     return NextResponse.json(
-      { ok: false, error: "Supabase env missing — console transport unavailable here" },
+      { ok: false, error: "Day14 store env missing — console transport unavailable here" },
       { status: 503 }
     );
   }
@@ -157,22 +136,16 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: `prompt over ${PROMPT_MAX} chars` }, { status: 400 });
   }
 
-  const res = await sbFetch(`events`, {
-    method: "POST",
-    headers: { Prefer: "return=representation" },
-    body: JSON.stringify({
+  try {
+    const { event } = await day14Store().appendEvent({
       kind: "console-prompt",
       payload: { text, from: "admin-console", sent_at: new Date().toISOString() },
-    }),
-  });
-
-  if (!res.ok) {
-    const detail = await res.text().catch(() => "");
+    });
+    return NextResponse.json({ ok: true, id: event.id });
+  } catch (err) {
     return NextResponse.json(
-      { ok: false, error: `Supabase insert failed (${res.status})`, detail: detail.slice(0, 200) },
+      { ok: false, error: "store write failed", detail: (err instanceof Error ? err.message : String(err)).slice(0, 200) },
       { status: 502 }
     );
   }
-  const rows = (await res.json()) as Array<{ id: string | number }>;
-  return NextResponse.json({ ok: true, id: rows[0]?.id ?? null });
 }

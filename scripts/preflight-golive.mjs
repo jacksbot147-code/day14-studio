@@ -69,8 +69,8 @@ const fp = (v) => (v ? crypto.createHash("sha256").update(v).digest("hex").slice
 const REQUIRED = [
   ["STRIPE_SECRET_KEY", "take payment"],
   ["STRIPE_WEBHOOK_SECRET", "trust Stripe callbacks"],
-  ["SUPABASE_URL", "reach the database"],
-  ["SUPABASE_SERVICE_ROLE_KEY", "write to the database"],
+  ["KV_REST_API_URL", "reach the Day14 store (Upstash Redis)"],
+  ["KV_REST_API_TOKEN", "write to the Day14 store"],
   ["DAY14_INGEST_SECRET", "accept signed pipeline events"],
   ["RESEND_API_KEY", "send mail"],
   ["ADMIN_PASSWORD", "reach /admin"],
@@ -82,6 +82,7 @@ const OPTIONAL = [
   ["TELEGRAM_BOT_TOKEN", "operator alerts"],
   ["TELEGRAM_CHAT_ID", "operator alerts"],
   ["MARQUE_LIBRARY_DIR", "/dashboard/marque reads the variant library"],
+  ["LEAD_ALERT_TO", "lead alert emails (second copy of every form lead)"],
 ];
 
 for (const [key, why] of REQUIRED) {
@@ -129,32 +130,19 @@ if (env.STRIPE_SECRET_KEY) {
   );
 }
 
-const SUPA = env.SUPABASE_URL || env.NEXT_PUBLIC_SUPABASE_URL;
-if (SUPA && env.SUPABASE_SERVICE_ROLE_KEY) {
-  const h = {
-    apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-    Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-  };
-  await probe("Supabase reachable", `${SUPA}/rest/v1/`, { headers: h }, (r) => r.status < 500);
-
-  // Migration 003: the `leads` table must exist, or every captured lead is lost.
-  const leads = await fetch(`${SUPA}/rest/v1/leads?select=id&limit=1`, { headers: h, cache: "no-store" })
-    .catch(() => null);
-  if (!leads) fail("migration 003 (leads table)", "could not query", "check Supabase connectivity");
-  else if (leads.status === 200) pass("migration 003 (leads table)", "table exists and is readable");
-  else if (leads.status === 404) {
-    fail(
-      "migration 003 (leads table)",
-      "table does not exist — leads will be dropped on the floor",
-      "apply docs/seeds/sql/migrations/003-marque-leads.sql in the Supabase SQL editor",
-    );
-  } else fail("migration 003 (leads table)", `${leads.status} ${leads.statusText}`);
-
-  // events table backs the Marque ingest route.
-  const ev = await fetch(`${SUPA}/rest/v1/events?select=id&limit=1`, { headers: h, cache: "no-store" })
-    .catch(() => null);
-  if (ev && ev.status === 200) pass("events table", "exists");
-  else if (ev) fail("events table", `${ev.status}`, "apply the base schema day14-os-schema.sql");
+if (env.KV_REST_API_URL && env.KV_REST_API_TOKEN) {
+  // One read-only command; proves URL + token without writing anything.
+  await probe(
+    "Day14 store reachable",
+    env.KV_REST_API_URL.replace(/\/$/, ""),
+    {
+      method: "POST",
+      headers: { Authorization: `Bearer ${env.KV_REST_API_TOKEN}`, "Content-Type": "application/json" },
+      body: JSON.stringify(["ZCARD", "d14:ev:all"]),
+    },
+    (r) => r.ok,
+    "check KV_REST_API_URL / KV_REST_API_TOKEN from the Upstash integration",
+  );
 }
 
 if (env.RESEND_API_KEY) {

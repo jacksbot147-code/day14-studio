@@ -4,7 +4,7 @@ import { ConsoleClient } from "./console-client";
 /**
  * /admin/console — single pane of glass into the runtime (Mac mini):
  * live poller vitals + a prompt box that commands bot-brain remotely
- * via the Supabase events table. Spec: docs/admin-console-spec.md.
+ * via the Day14 store (console-prompt events). Spec: docs/admin-console-spec.md.
  */
 
 export const metadata = { title: "Console — Day14 Admin", robots: { index: false, follow: false } };

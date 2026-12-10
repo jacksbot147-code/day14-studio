@@ -13,10 +13,9 @@
  * upload endpoint. Since IG doesn't accept local files, we need a temporary
  * public host. Options:
  *   - Cloudflare R2 (free 10GB, public URLs) — recommended
- *   - Supabase Storage (already used by day14)
  *   - AWS S3
  *
- * If no SUPABASE_URL or R2 config: writes manual-upload instructions.
+ * No public host is wired (see uploadToHost): writes manual-upload instructions.
  *
  * IG Reels API docs: https://developers.facebook.com/docs/instagram-platform/content-publishing
  */
@@ -31,18 +30,16 @@ import { isAuto } from "./auto-post-config.mjs";
 
 const META_GRAPH = "https://graph.facebook.com/v21.0";
 
-async function uploadToSupabase(env, videoPath, slug) {
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return null;
-  const buf = await fs.readFile(videoPath);
-  const filename = `${slug}/${Date.now()}-${path.basename(videoPath)}`;
-  const url = `${env.SUPABASE_URL}/storage/v1/object/social-media/${filename}`;
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`, "Content-Type": "video/mp4", "x-upsert": "true" },
-    body: buf,
-  });
-  if (!res.ok) throw new Error(`supabase upload ${res.status}: ${(await res.text()).slice(0, 200)}`);
-  return `${env.SUPABASE_URL}/storage/v1/object/public/social-media/${filename}`;
+/**
+ * Public video hosting. This used Supabase Storage (bucket social-media),
+ * which was never populated and went away with the Supabase project (Dec
+ * 2026). No host is wired yet, so this returns null and the publisher stays
+ * in manual-upload mode. To automate again, implement this against a public
+ * host (e.g. a Vercel Blob public store or Cloudflare R2).
+ */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+async function uploadToHost(_env, _videoPath, _slug) {
+  return null;
 }
 
 async function publishReel(env, videoUrl, caption) {
@@ -101,7 +98,7 @@ async function main() {
 
   // Check creds
   const hasMeta = env.META_ACCESS_TOKEN && env.META_INSTAGRAM_BUSINESS_ID;
-  const hasHost = env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY;
+  const hasHost = false; // see uploadToHost — no public video host wired yet
   if (!hasMeta || !hasHost) {
     const instr = path.join(queueDir, "_SETUP_INSTRUCTIONS.md");
     await fs.writeFile(instr, [
@@ -112,7 +109,7 @@ async function main() {
       `Required in .env.local:`,
       hasMeta ? "✓ META_ACCESS_TOKEN" : "✗ META_ACCESS_TOKEN  → developers.facebook.com → create app → Instagram Basic Display + Instagram Graph API permissions",
       hasMeta ? "✓ META_INSTAGRAM_BUSINESS_ID" : "✗ META_INSTAGRAM_BUSINESS_ID  → from your IG Business profile",
-      hasHost ? "✓ SUPABASE storage for video hosting" : "✗ SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY  → for hosting videos publicly (IG needs URL)",
+      hasHost ? "✓ public video host" : "✗ public video host  → implement uploadToHost (Vercel Blob public store or R2); IG needs a URL",
       ``,
       `IG requires the video to be at a public URL — local file won't work.`,
     ].join("\n"));
@@ -127,8 +124,8 @@ async function main() {
     try {
       const videoPath = r.data.content.video_path;
       if (!existsSync(videoPath)) throw new Error(`video missing: ${videoPath}`);
-      const publicUrl = await uploadToSupabase(env, videoPath, slug);
-      if (!publicUrl) throw new Error("no public URL — supabase upload failed");
+      const publicUrl = await uploadToHost(env, videoPath, slug);
+      if (!publicUrl) throw new Error("no public URL — video host upload failed");
       const caption = `${r.data.angle || ctx.niche}\n\n#reels #${slug.replace(/-/g, "")}`.slice(0, 2200);
       const { mediaId, postUrl } = await publishReel(env, publicUrl, caption);
       r.data.status = "posted";

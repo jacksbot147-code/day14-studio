@@ -9,14 +9,14 @@
  *
  * Built on createWebhookHandler (src/lib/webhook-handler.ts): Svix-style
  * HMAC verification preserved exactly; zod-validated payload; file-backed
- * idempotency on the Resend message_id (plus the existing Supabase
+ * idempotency on the Resend message_id (plus the Day14 store
  * `events` table check inside the handler).
  */
 
 import { NextRequest } from "next/server";
 import crypto from "node:crypto";
 import { z } from "zod";
-import { supabaseAdmin } from "@/lib/supabase-server";
+import { day14Store } from "@/lib/day14-store";
 import { createWebhookHandler } from "@/lib/webhook-handler";
 import { classifyInbound } from "@/lib/inbound-classifier";
 import { appendFeedbackEntry } from "@/lib/dossier-feedback";
@@ -99,30 +99,18 @@ export const POST = createWebhookHandler<typeof resendInboundSchema, null, NextR
       return Response.json({ received: true, ignored: true });
     }
 
-    const sb = supabaseAdmin();
+    const store = day14Store();
 
-    // Idempotency (second layer) — Supabase events table
+    // Idempotency (second layer) — Day14 store dedupe key
     const messageId = event.data?.message_id ?? "";
-    const { data: existing } = await sb
-      .from("events")
-      .select("id")
-      .eq("kind", "customer-reply-received")
-      .filter("payload->>message_id", "eq", messageId)
-      .maybeSingle();
-
-    if (existing) {
+    const dedupeKey = messageId ? `customer-reply-received:${messageId}` : null;
+    if (dedupeKey && (await store.findEventByDedupeKey(dedupeKey))) {
       return Response.json({ received: true, duplicate: true });
     }
 
     // Identify customer by sender email
     const senderEmail = (event.data?.from?.email ?? "").toLowerCase();
-    const { data: customer } = await sb
-      .from("customers")
-      .select("id, slug, status, company_name")
-      .eq("email", senderEmail)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+    const customer = senderEmail ? await store.findCustomerByEmail(senderEmail) : null;
 
     // Classify
     const bodyText = event.data?.text ?? stripHtml(event.data?.html ?? "");
@@ -162,9 +150,10 @@ export const POST = createWebhookHandler<typeof resendInboundSchema, null, NextR
     }
 
     // Append event (this fires the events-poller chain)
-    await sb.from("events").insert({
+    await store.appendEvent({
       customer_id: customer?.id ?? null,
       kind: "customer-reply-received",
+      dedupe_key: dedupeKey,
       payload: {
         message_id: messageId,
         from: senderEmail,

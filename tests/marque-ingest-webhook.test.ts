@@ -3,7 +3,7 @@
  * (task 4/10 of the Marque → Day14 migration).
  *
  * Focus (per task spec): secret-reject + payload-parse. No live DB is touched —
- * Supabase env is left unset so the handler exercises its graceful no-op-log
+ * Day14 store env is left unset so the handler exercises its graceful no-op-log
  * path, and HOME is swapped to a temp dir so both the createWebhookHandler
  * idempotency store and the best-effort inbox write stay inside the sandbox.
  */
@@ -56,9 +56,10 @@ beforeEach(async () => {
   TMP_HOME = await fs.mkdtemp(path.join(os.tmpdir(), "marque-ingest-"));
   process.env.HOME = TMP_HOME;
   process.env.DAY14_INGEST_SECRET = SECRET;
-  // Leave Supabase unset so the DB write is a graceful no-op (no live keys).
-  delete process.env.NEXT_PUBLIC_SUPABASE_URL;
-  delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+  // Leave the Day14 store unset so the DB write is a graceful no-op (no live keys).
+  delete process.env.KV_REST_API_URL;
+  delete process.env.UPSTASH_REDIS_REST_URL;
+  delete process.env.LEAD_STORE_DIR;
 });
 
 afterEach(async () => {
@@ -104,7 +105,7 @@ describe("marque ingest webhook — secret rejection", () => {
 });
 
 describe("marque ingest webhook — payload parse & routing", () => {
-  test("valid signed lead → 200, no-op DB (Supabase unset), inbox 'subscribe' written", async () => {
+  test("valid signed lead → 200, no-op DB (store unset), inbox 'subscribe' written", async () => {
     const POST = await freshPost();
     const res = await POST(makeRequest(leadRecord));
     expect(res.status).toBe(200);

@@ -11,7 +11,7 @@
  */
 
 import { NextRequest } from "next/server";
-import { supabaseAdmin } from "@/lib/supabase-server";
+import { recordLead } from "@/lib/lead-sinks";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -87,21 +87,13 @@ export async function POST(req: NextRequest) {
   const submissionId =
     body.submission_id || `intake-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
-  // Vercel’s filesystem is read-only. The lead lives in Supabase `events`
-  // (kind intake-submitted). No local inbox or work-register write.
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    return Response.json({
-      ok: false,
-      stored: false,
-      submission_id: submissionId,
-      reason: "not_configured",
-    });
-  }
-
-  const sb = supabaseAdmin();
-  const { error } = await sb.from("events").insert({
+  // Vercel’s filesystem is read-only. The lead goes to the Day14 store
+  // (event kind intake-submitted) plus an optional email alert.
+  const result = await recordLead({
     kind: "intake-submitted",
     agent: "intake-form",
+    dedupe_key: `intake-submitted:${submissionId}`,
+    summary: `Intake: ${company} <${email}>`,
     payload: {
       submission_id: submissionId,
       source: body.source || "intake-form",
@@ -112,19 +104,15 @@ export async function POST(req: NextRequest) {
     },
   });
 
-  if (error) {
-    console.error("[intake] supabase insert failed:", error.message);
-    return Response.json({
-      ok: false,
-      stored: false,
+  const durable = result.stored || result.emailed;
+  return Response.json(
+    {
+      ok: result.ok,
+      stored: durable,
       submission_id: submissionId,
-      reason: "write_failed",
-    });
-  }
-
-  return Response.json({
-    ok: true,
-    stored: true,
-    submission_id: submissionId,
-  });
+      ...(result.ok ? {} : { reason: "write_failed" }),
+      ...(result.ok && !durable ? { reason: "not_configured" } : {}),
+    },
+    { status: result.ok ? 200 : 500 },
+  );
 }

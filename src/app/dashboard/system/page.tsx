@@ -6,7 +6,7 @@
  *   - Dev server (this page renders = yes)
  *   - Env vars (which keys are set?)
  *   - Stripe API key valid?
- *   - Supabase reachable?
+ *   - Day14 store (Upstash Redis) reachable?
  *   - Anthropic API reachable?
  *   - Telegram bot token valid?
  *   - Disk space on _shared/
@@ -19,6 +19,7 @@ import path from "node:path";
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import Link from "next/link";
+import { day14Store, storeBackend } from "@/lib/day14-store";
 
 export const dynamic = "force-dynamic";
 
@@ -153,33 +154,14 @@ async function checkStripe(env: Record<string, string>): Promise<CheckResult> {
   }
 }
 
-async function checkSupabase(env: Record<string, string>): Promise<CheckResult> {
-  const url = env.NEXT_PUBLIC_SUPABASE_URL;
-  if (!url) return { name: "Supabase", status: "red", detail: "no URL" };
-  try {
-    const res = await fetch(`${url}/rest/v1/`, {
-      headers: { apikey: env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "" },
-      cache: "no-store",
-    });
-    if (res.status < 500) {
-      return {
-        name: "Supabase",
-        status: "green",
-        detail: `reachable (${res.status})`,
-      };
-    }
-    return {
-      name: "Supabase",
-      status: "red",
-      detail: `${res.status}`,
-    };
-  } catch (err) {
-    return {
-      name: "Supabase",
-      status: "red",
-      detail: err instanceof Error ? err.message : String(err),
-    };
+async function checkStore(env: Record<string, string>): Promise<CheckResult> {
+  // The page may run on the mini with keys only in .env.local.
+  const merged = { ...env, ...process.env };
+  if (storeBackend(merged) === "none") {
+    return { name: "Day14 store", status: "red", detail: "not configured", fix: "set KV_REST_API_URL + KV_REST_API_TOKEN" };
   }
+  const r = await day14Store(merged).ping();
+  return { name: "Day14 store", status: r.ok ? "green" : "red", detail: r.detail };
 }
 
 async function checkAnthropic(env: Record<string, string>): Promise<CheckResult> {
@@ -260,9 +242,9 @@ async function gatherAll(): Promise<CheckResult[]> {
     Promise.resolve(checkEnvVar(env, "ANTHROPIC_API_KEY")),
     Promise.resolve(checkEnvVar(env, "TELEGRAM_BOT_TOKEN")),
     Promise.resolve(checkEnvVar(env, "TELEGRAM_CHAT_ID")),
-    Promise.resolve(checkEnvVar(env, "SUPABASE_SERVICE_ROLE_KEY")),
+    Promise.resolve(checkEnvVar(env, "KV_REST_API_TOKEN")),
     checkStripe(env),
-    checkSupabase(env),
+    checkStore(env),
     checkAnthropic(env),
     checkTelegram(env),
   ]);

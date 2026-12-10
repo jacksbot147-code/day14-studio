@@ -31,7 +31,7 @@ interface ConsoleData {
   vitals_source: string;
   vitals: Vital[];
   register: string[];
-  supabase: boolean;
+  store: boolean;
   thread: ConsoleEvent[];
 }
 
@@ -126,7 +126,7 @@ export function ConsoleClient() {
         {data && (
           <span style={{ fontSize: 11, color: "var(--muted)", alignSelf: "center" }}>
             vitals: {data.vitals_source}
-            {!data.supabase && " · ⚠ supabase unreachable — prompts disabled"}
+            {!data.store && " · ⚠ store unreachable — prompts disabled"}
           </span>
         )}
       </div>
@@ -158,7 +158,7 @@ export function ConsoleClient() {
         />
         <button
           type="submit"
-          disabled={sending || !text.trim() || !data?.supabase}
+          disabled={sending || !text.trim() || !data?.store}
           style={{
             padding: "10px 18px",
             fontSize: 13,
@@ -168,7 +168,7 @@ export function ConsoleClient() {
             border: "none",
             borderRadius: "var(--r-sm)",
             cursor: "pointer",
-            opacity: sending || !text.trim() || !data?.supabase ? 0.5 : 1,
+            opacity: sending || !text.trim() || !data?.store ? 0.5 : 1,
           }}
         >
           {sending ? "…" : "Send"}
@@ -182,7 +182,7 @@ export function ConsoleClient() {
             key={qa}
             type="button"
             onClick={() => void send(qa)}
-            disabled={sending || !data?.supabase}
+            disabled={sending || !data?.store}
             style={{
               padding: "4px 10px",
               fontSize: 12,

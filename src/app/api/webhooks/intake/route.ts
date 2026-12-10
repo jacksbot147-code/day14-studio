@@ -2,20 +2,20 @@
  * Intake webhook handler — day14.us/api/webhooks/intake
  *
  * Receives Typeform / Notion / custom form submissions; parses into the
- * canonical shape; updates customer dossier + Supabase row.
+ * canonical shape; updates customer dossier + Day14 store customer.
  *
  * Implementation of the `vercel-route-intake-webhook` skill.
  *
  * Built on createWebhookHandler (src/lib/webhook-handler.ts): per-source
  * signature verification preserved exactly; zod-validated payload;
- * file-backed idempotency on submission_id (plus the existing Supabase
+ * file-backed idempotency on submission_id (plus the Day14 store
  * `events` table check inside the handler).
  */
 
 import { NextRequest } from "next/server";
 import crypto from "node:crypto";
 import { z } from "zod";
-import { supabaseAdmin } from "@/lib/supabase-server";
+import { day14Store } from "@/lib/day14-store";
 import { createWebhookHandler } from "@/lib/webhook-handler";
 import {
   parseIntakePayload,
@@ -73,17 +73,11 @@ export const POST = createWebhookHandler<typeof intakeSchema, { source: IntakeSo
 
   handle: async ({ payload, verified, eventId: submission_id }) => {
     const { source } = verified;
-    const sb = supabaseAdmin();
+    const store = day14Store();
 
-    // Idempotency (second layer) — Supabase events table
-    const { data: existing } = await sb
-      .from("events")
-      .select("id")
-      .eq("kind", "intake-received")
-      .filter("payload->>submission_id", "eq", submission_id)
-      .maybeSingle();
-
-    if (existing) {
+    // Idempotency (second layer) — Day14 store dedupe key
+    const dedupeKey = `intake-received:${submission_id}`;
+    if (await store.findEventByDedupeKey(dedupeKey)) {
       return Response.json({ received: true, duplicate: true });
     }
 
@@ -96,13 +90,7 @@ export const POST = createWebhookHandler<typeof intakeSchema, { source: IntakeSo
     }
 
     // Identify customer by email (most recent match)
-    const { data: customer } = await sb
-      .from("customers")
-      .select("id, slug, status")
-      .eq("email", parsed.fields.email)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+    const customer = await store.findCustomerByEmail(parsed.fields.email);
 
     let customer_id: string | null = null;
     let slug: string | null = null;
@@ -123,7 +111,7 @@ export const POST = createWebhookHandler<typeof intakeSchema, { source: IntakeSo
       if (parsed.fields.sku) updates.sku = parsed.fields.sku;
       if (parsed.fields.vertical) updates.vertical = parsed.fields.vertical;
 
-      await sb.from("customers").update(updates).eq("id", customer_id);
+      await store.updateCustomer(customer_id, updates);
 
       // Apply to dossier files (00-intake.md + 01-brand.json)
       try {
@@ -137,7 +125,7 @@ export const POST = createWebhookHandler<typeof intakeSchema, { source: IntakeSo
           slug ? `customer-${slug}` : `intake-${submission_id}`,
           "failed to apply intake to dossier"
         );
-        // Don't fail the request — Supabase write succeeded
+        // Don't fail the request — the store write succeeded
       }
     } else {
       // No matching customer row — this is a "lead" / pre-deposit intake
@@ -148,9 +136,10 @@ export const POST = createWebhookHandler<typeof intakeSchema, { source: IntakeSo
     }
 
     // Append event
-    await sb.from("events").insert({
+    await store.appendEvent({
       customer_id,
       kind: "intake-received",
+      dedupe_key: dedupeKey,
       payload: {
         submission_id,
         source,

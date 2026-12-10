@@ -53,8 +53,9 @@ beforeEach(async () => {
   process.env.HOME = TMP_HOME;
   process.env.DAY14_INGEST_SECRET = SECRET;
   // No live DB — the handler's graceful no-op-log path.
-  delete process.env.NEXT_PUBLIC_SUPABASE_URL;
-  delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+  delete process.env.KV_REST_API_URL;
+  delete process.env.UPSTASH_REDIS_REST_URL;
+  delete process.env.LEAD_STORE_DIR;
 });
 
 afterEach(async () => {

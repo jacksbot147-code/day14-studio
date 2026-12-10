@@ -3,7 +3,7 @@
  *
  * Receives lead / intake records mirrored from the Marque product app
  * (~/Claude/Projects/AdForge) and routes them into the Day14 data layer:
- * the shared brand-tagged Supabase `leads` table (migration 003), the
+ * the brand-tagged `leads` collection in the Day14 store (was Supabase), the
  * append-only `events` log, and the per-tenant `_shared` inbox that feeds
  * /admin/inbox. This is task 4/10 of the Marque → Day14 migration
  * (see AdForge/MIGRATE-TO-DAY14-2026-07-07.md + MIGRATION-DESIGN.md §3–5).
@@ -20,25 +20,25 @@
  *
  * PERSISTENCE (design §3):
  *   - Lead kinds (waitlist | popup-* | checkout_intent | …) → `leads` row,
- *     upserted `on conflict (brand, external_id) do nothing`, + inbox
+ *     insert-once on (brand, external_id), + inbox
  *     `subscribe` drop.
  *   - `marque-intake` → `events` row (kind='marque-intake') + inbox
  *     `contact` drop.
  *   - `marque-ad-scored` → `events` row only (throughput signal, no inbox).
  *
- * SAFETY: Supabase writes are ENV-GATED. When NEXT_PUBLIC_SUPABASE_URL /
- * SUPABASE_SERVICE_ROLE_KEY are unset (e.g. this agent run, a preview with
- * no DB), the DB write is a graceful no-op-log — the route never crashes and
+ * SAFETY: store writes are ENV-GATED. When no Day14 store is configured
+ * (KV_REST_API_URL/TOKEN or LEAD_STORE_DIR unset, e.g. a preview with no
+ * DB), the DB write is a graceful no-op-log — the route never crashes and
  * never touches a live DB with real keys. The inbox write is best-effort and
  * never throws. Idempotency is enforced twice: the createWebhookHandler
  * file-backed store (on external_id) short-circuits duplicates before this
- * handler runs, and the upsert `do nothing` is belt-and-braces at the DB.
+ * handler runs, and the store's insert-once keys are belt-and-braces.
  */
 
 import { NextRequest } from "next/server";
 import crypto from "node:crypto";
 import { z } from "zod";
-import { supabaseAdmin } from "@/lib/supabase-server";
+import { day14Store, storeConfigured } from "@/lib/day14-store";
 import { createWebhookHandler } from "@/lib/webhook-handler";
 import { writeBrandInbox, type BrandInboxKind } from "@/lib/brand-inbox";
 import { logSkillInvocation, logError } from "@/lib/work-register";
@@ -70,13 +70,6 @@ const ingestSchema = z.object({
 });
 
 type IngestRecord = z.infer<typeof ingestSchema>;
-
-/** True only when the service-role Supabase client can be constructed. */
-function supabaseConfigured(): boolean {
-  return Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY
-  );
-}
 
 export const POST = createWebhookHandler<typeof ingestSchema, { brand: string }, NextRequest>({
   source: "marque",
@@ -128,15 +121,16 @@ export const POST = createWebhookHandler<typeof ingestSchema, { brand: string },
     const source = rec.source ?? "marque-app";
     const persisted = { leads: false, events: false };
 
-    // ── 1. Supabase (env-gated; graceful no-op when unset) ──────────────────
-    if (supabaseConfigured()) {
+    // ── 1. Day14 store (env-gated; graceful no-op when unset) ──────────────────
+    if (storeConfigured()) {
       try {
-        const sb = supabaseAdmin();
+        const store = day14Store();
         if (isEvent) {
-          await sb.from("events").insert({
+          await store.appendEvent({
             customer_id: null,
             agent: "marque",
             kind: rec.kind,
+            dedupe_key: `${rec.kind}:${rec.external_id}`,
             payload: {
               brand: rec.brand,
               source,
@@ -148,30 +142,27 @@ export const POST = createWebhookHandler<typeof ingestSchema, { brand: string },
           });
           persisted.events = true;
         } else {
-          await sb.from("leads").upsert(
-            {
-              brand: rec.brand,
-              email: rec.email,
-              kind: rec.kind,
-              tier: rec.tier ?? null,
-              source,
-              external_id: rec.external_id,
-              payload: rec.payload ?? {},
-              ...(rec.created_at ? { created_at: rec.created_at } : {}),
-            },
-            { onConflict: "brand,external_id", ignoreDuplicates: true }
-          );
+          await store.upsertLead({
+            brand: rec.brand,
+            email: rec.email as string, // checked above: lead kinds require email
+            kind: rec.kind,
+            tier: rec.tier ?? null,
+            source,
+            external_id: rec.external_id,
+            payload: rec.payload ?? {},
+            ...(rec.created_at ? { created_at: rec.created_at } : {}),
+          });
           persisted.leads = true;
         }
       } catch (err) {
         // A DB failure must not 500 the ingest — the Marque forwarder is
         // fire-and-forget and the backfill script reconciles gaps. Log + carry
         // on to the inbox write (the admin-visible signal).
-        await logError("marque-ingest", err, `marque-ingest:${rec.kind}`, "supabase write failed");
+        await logError("marque-ingest", err, `marque-ingest:${rec.kind}`, "store write failed");
       }
     } else {
       console.log(
-        `[marque-ingest] Supabase unconfigured — skipping DB write for ${rec.kind} (${rec.external_id})`
+        `[marque-ingest] Day14 store unconfigured — skipping DB write for ${rec.kind} (${rec.external_id})`
       );
     }
 

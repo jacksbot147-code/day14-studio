@@ -71,17 +71,16 @@ async function pollStatus(env, publishId) {
   throw new Error("tiktok publish timed out");
 }
 
-async function uploadToSupabase(env, videoPath, slug) {
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return null;
-  const buf = await fs.readFile(videoPath);
-  const filename = `${slug}/${Date.now()}-${path.basename(videoPath)}`;
-  const res = await fetch(`${env.SUPABASE_URL}/storage/v1/object/social-media/${filename}`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`, "Content-Type": "video/mp4", "x-upsert": "true" },
-    body: buf,
-  });
-  if (!res.ok) throw new Error(`supabase ${res.status}`);
-  return `${env.SUPABASE_URL}/storage/v1/object/public/social-media/${filename}`;
+/**
+ * Public video hosting. This used Supabase Storage (bucket social-media),
+ * which was never populated and went away with the Supabase project (Dec
+ * 2026). No host is wired yet, so this returns null and the publisher stays
+ * in manual-upload mode. To automate again, implement this against a public
+ * host (e.g. a Vercel Blob public store or Cloudflare R2).
+ */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+async function uploadToHost(_env, _videoPath, _slug) {
+  return null;
 }
 
 async function main() {
@@ -125,8 +124,9 @@ async function main() {
     return;
   }
 
-  if (!env.SUPABASE_URL) {
-    console.log("need SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY for video hosting");
+  const hasHost = false; // see uploadToHost — no public video host wired yet
+  if (!hasHost) {
+    console.log("no public video host configured (uploadToHost) — leaving TikToks for manual upload");
     return;
   }
 
@@ -136,7 +136,7 @@ async function main() {
     process.stdout.write(`  ${r.data.content.slug.padEnd(40)} `);
     try {
       const videoPath = r.data.content.video_path;
-      const videoUrl = await uploadToSupabase(env, videoPath, slug);
+      const videoUrl = await uploadToHost(env, videoPath, slug);
       const title = `${r.data.angle || ctx.display_name} #fyp #${slug.replace(/-/g, "")}`.slice(0, 150);
       const publishId = await initVideoPost(env, videoUrl, title);
       const result = await pollStatus(env, publishId);

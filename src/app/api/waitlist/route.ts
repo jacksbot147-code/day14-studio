@@ -5,9 +5,9 @@
  *   1. Basic email validation (regex). Bad email → 400.
  *   2. Rate-limit by IP — 5 requests per minute, in-memory counter.
  *      Hot reloads in dev will clear the counter; that's fine.
- *   3. Insert into Supabase `events` (kind `waitlist-submitted`).
+ *   3. recordLead → Day14 store event (kind `waitlist-submitted`) + optional email alert.
  *      Idempotent — same email twice is a no-op, no duplicate row.
- *      Missing Supabase env → 500, never a silent drop.
+ *      All configured sinks failing → 500; nothing configured → logged, 200.
  *   4. If MAILERLITE_API_KEY is configured, also POST to MailerLite.
  *      Idempotent there too (MailerLite returns 200 on re-subscribe).
  *
@@ -17,13 +17,13 @@
  *   429 { ok: false, error: "rate limited" }
  *   500 { ok: false, error: "..." }             on write / config failure
  *
- * Production env: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
+ * Production env: KV_REST_API_URL + KV_REST_API_TOKEN (Upstash); optional RESEND_API_KEY + LEAD_ALERT_TO.
  * Optional mirror: MAILERLITE_API_KEY, MAILERLITE_DAY14_OS_GROUP_ID.
  */
 
 import { NextRequest, NextResponse } from "next/server";
 import { subscribe } from "@/lib/mailerlite";
-import { supabaseAdmin } from "@/lib/supabase-server";
+import { recordLead } from "@/lib/lead-sinks";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -67,51 +67,20 @@ function clientIp(req: NextRequest): string {
   return "unknown";
 }
 
-function supabaseConfigured(): boolean {
-  return Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY,
-  );
-}
-
-// ---------- Supabase events writer -------------------------------------------
+// ---------- lead writer ------------------------------------------------------
 
 /**
- * Insert the email if it is new.
- * Returns alreadyOnList: true if a prior waitlist-submitted event exists.
+ * Record the email once. A repeat (same normalized email) is a no-op and
+ * returns alreadyOnList: true, via the store's dedupe key.
  */
-async function recordLead(
-  email: string,
-  source: string,
-): Promise<{ alreadyOnList: boolean }> {
-  const sb = supabaseAdmin();
+async function recordWaitlist(email: string, source: string) {
   const normalized = email.toLowerCase().trim();
-
-  const { data: existing, error: lookupError } = await sb
-    .from("events")
-    .select("id")
-    .eq("kind", EVENT_KIND)
-    .filter("payload->>email", "eq", normalized)
-    .limit(1);
-
-  if (lookupError) {
-    throw new Error(lookupError.message);
-  }
-  if (existing && existing.length > 0) {
-    return { alreadyOnList: true };
-  }
-
-  const { error: insertError } = await sb.from("events").insert({
+  return recordLead({
     kind: EVENT_KIND,
-    payload: {
-      email: normalized,
-      ts: new Date().toISOString(),
-      source,
-    },
+    dedupe_key: `${EVENT_KIND}:${normalized}`,
+    summary: `Waitlist: ${normalized}`,
+    payload: { email: normalized, ts: new Date().toISOString(), source },
   });
-  if (insertError) {
-    throw new Error(insertError.message);
-  }
-  return { alreadyOnList: false };
 }
 
 // ---------- POST handler -----------------------------------------------------
@@ -154,24 +123,17 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  if (!supabaseConfigured()) {
+  const result = await recordWaitlist(email, source);
+  if (!result.ok) {
     return NextResponse.json(
-      { ok: false, error: "supabase not configured" },
+      { ok: false, error: "write failed" },
       { status: 500 },
     );
   }
-
-  let alreadyOnList = false;
-  try {
-    const result = await recordLead(email, source);
-    alreadyOnList = result.alreadyOnList;
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : "write failed";
-    return NextResponse.json({ ok: false, error: msg }, { status: 500 });
-  }
+  const alreadyOnList = result.duplicate;
 
   // Best-effort MailerLite mirror. Failure here doesn't fail the
-  // request — the Supabase events row is the source of truth.
+  // request — the Day14 store is the source of truth.
   if (process.env.MAILERLITE_API_KEY) {
     try {
       await subscribe({
@@ -180,7 +142,7 @@ export async function POST(req: NextRequest) {
         groupId: process.env.MAILERLITE_DAY14_OS_GROUP_ID,
       });
     } catch {
-      // Swallow; the events insert succeeded, that's the contract.
+      // Swallow; recordLead already succeeded, that's the contract.
     }
   }
 

@@ -9,13 +9,13 @@
  * Built on createWebhookHandler (src/lib/webhook-handler.ts): HMAC
  * verification preserved exactly; zod-validated payload; file-backed
  * idempotency on triggerEvent + booking uid (plus the existing
- * Supabase `events` table check inside the handler).
+ * dedupe-key check inside the handler).
  */
 
 import { NextRequest } from "next/server";
 import crypto from "node:crypto";
 import { z } from "zod";
-import { supabaseAdmin } from "@/lib/supabase-server";
+import { day14Store } from "@/lib/day14-store";
 import { createWebhookHandler } from "@/lib/webhook-handler";
 import { logError } from "@/lib/work-register";
 
@@ -86,19 +86,14 @@ export const POST = createWebhookHandler<typeof calEventSchema, null, NextReques
     `${event.triggerEvent}:${event.payload.uid ?? String(event.payload.bookingId ?? "unknown")}`,
 
   handle: async ({ payload: event }) => {
-    const sb = supabaseAdmin();
+    const store = day14Store();
+    const kind = `cal-${event.triggerEvent.toLowerCase()}`;
 
-    // Idempotency (second layer) — Supabase events table
+    // Idempotency (second layer) — Day14 store dedupe key
     const bookingUid =
       event.payload.uid ?? String(event.payload.bookingId ?? "unknown");
-    const { data: existing } = await sb
-      .from("events")
-      .select("id")
-      .eq("kind", `cal-${event.triggerEvent.toLowerCase()}`)
-      .filter("payload->>booking_uid", "eq", bookingUid)
-      .maybeSingle();
-
-    if (existing) {
+    const dedupeKey = `${kind}:${bookingUid}`;
+    if (await store.findEventByDedupeKey(dedupeKey)) {
       return Response.json({ received: true, duplicate: true });
     }
 
@@ -109,13 +104,7 @@ export const POST = createWebhookHandler<typeof calEventSchema, null, NextReques
       return Response.json({ received: true, warning: "no_attendee_email" });
     }
 
-    const { data: customer } = await sb
-      .from("customers")
-      .select("id, slug, status, kickoff_call_at")
-      .eq("email", attendeeEmail)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+    const customer = await store.findCustomerByEmail(attendeeEmail);
 
     let customer_id: string | null = null;
     let slug: string | null = null;
@@ -127,47 +116,31 @@ export const POST = createWebhookHandler<typeof calEventSchema, null, NextReques
       // Per-event-type handler
       switch (event.triggerEvent) {
         case "BOOKING_CREATED":
-          await sb
-            .from("customers")
-            .update({
-              kickoff_call_at: event.payload.startTime,
-            })
-            .eq("id", customer_id);
-          break;
-
         case "BOOKING_RESCHEDULED":
-          await sb
-            .from("customers")
-            .update({
-              kickoff_call_at: event.payload.startTime,
-            })
-            .eq("id", customer_id);
+          await store.updateCustomer(customer_id, {
+            kickoff_call_at: event.payload.startTime,
+          });
           break;
 
         case "BOOKING_CANCELLED":
-          await sb
-            .from("customers")
-            .update({
-              kickoff_call_at: null,
-              notes: `Kickoff cancelled at ${new Date().toISOString()}: ${event.payload.cancellationReason ?? "no reason given"}`,
-            })
-            .eq("id", customer_id);
+          await store.updateCustomer(customer_id, {
+            kickoff_call_at: null,
+            notes: `Kickoff cancelled at ${new Date().toISOString()}: ${event.payload.cancellationReason ?? "no reason given"}`,
+          });
           break;
 
         case "MEETING_ENDED":
           // THIS is the build-clock start trigger.
           // Only fires if customer has done intake (otherwise still awaiting-intake)
           if (customer.status === "building") {
-            // already in building; that's fine, mark explicit clock start
-            await sb.from("customers").update({
-              // Note: schema doesn't have day14_build_start_at column yet — using notes for now
+            await store.updateCustomer(customer_id, {
               notes: `Kickoff complete; 14-day clock started ${new Date().toISOString()}`,
-            }).eq("id", customer_id);
+            });
           } else if (customer.status === "awaiting-intake") {
             // Intake somehow didn't fire first; still mark kickoff done
-            await sb.from("customers").update({
+            await store.updateCustomer(customer_id, {
               notes: `Kickoff complete BEFORE intake (anomaly); awaiting intake submission`,
-            }).eq("id", customer_id);
+            });
           }
           break;
       }
@@ -178,9 +151,10 @@ export const POST = createWebhookHandler<typeof calEventSchema, null, NextReques
     }
 
     // Append event
-    await sb.from("events").insert({
+    await store.appendEvent({
       customer_id,
-      kind: `cal-${event.triggerEvent.toLowerCase()}`,
+      kind,
+      dedupe_key: dedupeKey,
       payload: {
         booking_uid: bookingUid,
         trigger: event.triggerEvent,

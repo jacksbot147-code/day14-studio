@@ -5,14 +5,14 @@
  * /preview/[token]. When a prospect says "I want this for real," the preview's
  * email-capture island POSTs here.
  *
- * POST { name, trade, city, email, token } → one row in Supabase `events`
+ * POST { name, trade, city, email, token } → one Day14 store event
  *   (kind `preview-lead-submitted`). Same helper as /api/intake.
  *
  * Behaviors, in order:
  *   1. Rate-limit by IP — 5 requests/minute, in-memory (matches /api/waitlist).
  *   2. Basic email validation (regex). Bad/oversized email → 400.
  *   3. Insert the lead. No dedup — the table is an event stream; Jack/CRM
- *      dedup downstream. Missing Supabase env → 500, never a silent drop.
+ *      dedup downstream. All configured sinks failing → 500, never a silent drop.
  *
  * NO autonomous send. This endpoint only records the lead; outreach is a
  * Jack-tap later (per the hard rules — never contact a customer autonomously).
@@ -23,11 +23,11 @@
  *   429 { ok: false, error: "rate limited" }
  *   500 { ok: false, error: "..." }            on write / config failure
  *
- * Production env: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
+ * Production env: KV_REST_API_URL + KV_REST_API_TOKEN (Upstash); optional RESEND_API_KEY + LEAD_ALERT_TO.
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { supabaseAdmin } from "@/lib/supabase-server";
+import { recordLead } from "@/lib/lead-sinks";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -68,12 +68,6 @@ function clientIp(req: NextRequest): string {
   return "unknown";
 }
 
-function supabaseConfigured(): boolean {
-  return Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY,
-  );
-}
-
 // ---------- event writer -----------------------------------------------------
 
 interface PreviewLead {
@@ -87,14 +81,12 @@ interface PreviewLead {
 }
 
 async function persistLead(lead: PreviewLead): Promise<void> {
-  const sb = supabaseAdmin();
-  const { error } = await sb.from("events").insert({
+  const result = await recordLead({
     kind: "preview-lead-submitted",
-    payload: lead,
+    summary: `Preview lead: ${lead.name || lead.email} (${lead.trade || "?"}, ${lead.city || "?"})`,
+    payload: { ...lead },
   });
-  if (error) {
-    throw new Error(error.message);
-  }
+  if (!result.ok) throw new Error("write failed");
 }
 
 // ---------- POST handler -----------------------------------------------------
@@ -148,13 +140,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       { ok: false, error: "invalid email" },
       { status: 400 },
-    );
-  }
-
-  if (!supabaseConfigured()) {
-    return NextResponse.json(
-      { ok: false, error: "supabase not configured" },
-      { status: 500 },
     );
   }
 

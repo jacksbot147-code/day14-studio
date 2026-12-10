@@ -8,7 +8,7 @@
  *   - signature verification preserved exactly (stripe.webhooks.constructEvent)
  *   - zod-validated payload shape
  *   - file-backed idempotency on Stripe event.id (plus the existing
- *     Supabase `events` table check inside the handler)
+ *     dedupe-key check inside the handler)
  *
  * NEVER use the anon key here — we need service-role to bypass RLS.
  */
@@ -16,7 +16,7 @@
 import Stripe from "stripe";
 import { NextRequest } from "next/server";
 import { z } from "zod";
-import { supabaseAdmin } from "@/lib/supabase-server";
+import { day14Store, type Day14Store } from "@/lib/day14-store";
 import { createWebhookHandler } from "@/lib/webhook-handler";
 import {
   initializeDossier,
@@ -88,18 +88,11 @@ export const POST = createWebhookHandler<typeof stripeEventSchema, Stripe.Event,
   eventId: (_payload, event) => event.id,
 
   handle: async ({ verified: event }) => {
-    const sb = supabaseAdmin();
+    const store = day14Store();
 
-    // Idempotency (second layer) — check if we've already processed this
-    // event via the Supabase `events` table
-    const { data: existing } = await sb
-      .from("events")
-      .select("id")
-      .eq("kind", `stripe-${event.type}`)
-      .filter("payload->>event_id", "eq", event.id)
-      .maybeSingle();
-
-    if (existing) {
+    // Idempotency (second layer) — Day14 store dedupe key
+    const dedupeKey = `stripe-${event.type}:${event.id}`;
+    if (await store.findEventByDedupeKey(dedupeKey)) {
       console.log(`[stripe-webhook] Duplicate event ${event.id}, skipping`);
       return new Response(JSON.stringify({ received: true, duplicate: true }), {
         headers: { "content-type": "application/json" },
@@ -110,27 +103,28 @@ export const POST = createWebhookHandler<typeof stripeEventSchema, Stripe.Event,
     try {
       switch (event.type) {
         case "checkout.session.completed":
-          await handleCheckoutCompleted(event, sb);
+          await handleCheckoutCompleted(event, store);
           break;
         case "payment_intent.succeeded":
-          await handlePaymentSucceeded(event, sb);
+          await handlePaymentSucceeded(event, store);
           break;
         case "payment_intent.payment_failed":
-          await handlePaymentFailed(event, sb);
+          await handlePaymentFailed(event, store);
           break;
         case "charge.refunded":
-          await handleRefund(event, sb);
+          await handleRefund(event, store);
           break;
         case "customer.subscription.deleted":
-          await handleSubscriptionCanceled(event, sb);
+          await handleSubscriptionCanceled(event, store);
           break;
         default:
           console.log(`[stripe-webhook] Unhandled event: ${event.type}`);
       }
 
       // Record the event (after handler success)
-      await sb.from("events").insert({
+      await store.appendEvent({
         kind: `stripe-${event.type}`,
+        dedupe_key: dedupeKey,
         payload: {
           event_id: event.id,
           type: event.type,
@@ -162,7 +156,7 @@ export const POST = createWebhookHandler<typeof stripeEventSchema, Stripe.Event,
       await logError("stripe-webhook", err, `stripe-${event.id}`, `handler failed for ${event.type}`);
 
       // Record the failure so we can replay manually
-      await sb.from("events").insert({
+      await store.appendEvent({
         kind: `stripe-${event.type}-FAILED`,
         payload: {
           event_id: event.id,
@@ -182,7 +176,7 @@ export const POST = createWebhookHandler<typeof stripeEventSchema, Stripe.Event,
 
 async function handleCheckoutCompleted(
   event: Stripe.Event,
-  sb: ReturnType<typeof supabaseAdmin>
+  store: Day14Store
 ) {
   const session = event.data.object as Stripe.Checkout.Session;
 
@@ -200,13 +194,7 @@ async function handleCheckoutCompleted(
   }
 
   // 1. Check if we already have a customers row for this email
-  const { data: existingCustomer } = await sb
-    .from("customers")
-    .select("id, slug")
-    .eq("email", email)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const existingCustomer = await store.findCustomerByEmail(email);
 
   let slug: string;
   let customerId: string;
@@ -215,18 +203,15 @@ async function handleCheckoutCompleted(
     slug = existingCustomer.slug;
     customerId = existingCustomer.id;
     // Update existing row with payment info
-    await sb
-      .from("customers")
-      .update({
-        deposit_paid_at: new Date().toISOString(),
-      })
-      .eq("id", customerId);
+    await store.updateCustomer(customerId, {
+      deposit_paid_at: new Date().toISOString(),
+    });
   } else {
     // New customer — compute unique slug + insert row
     slug = await computeSlug(name);
-    const { data: inserted, error: insertErr } = await sb
-      .from("customers")
-      .insert({
+    let inserted;
+    try {
+      inserted = await store.insertCustomer({
         slug,
         company_name: name,
         email,
@@ -235,12 +220,11 @@ async function handleCheckoutCompleted(
         vertical,
         status: "awaiting-intake",
         deposit_paid_at: new Date().toISOString(),
-      })
-      .select("id")
-      .single();
-
-    if (insertErr) {
-      throw new Error(`Failed to insert customer: ${insertErr.message}`);
+      });
+    } catch (insertErr) {
+      throw new Error(
+        `Failed to insert customer: ${insertErr instanceof Error ? insertErr.message : String(insertErr)}`
+      );
     }
     customerId = inserted.id;
   }
@@ -262,7 +246,7 @@ async function handleCheckoutCompleted(
   );
 
   // 3. Append a customer-deposit-paid event
-  await sb.from("events").insert({
+  await store.appendEvent({
     customer_id: customerId,
     kind: "customer-deposit-paid",
     payload: {
@@ -281,7 +265,7 @@ async function handleCheckoutCompleted(
 
 async function handlePaymentSucceeded(
   event: Stripe.Event,
-  sb: ReturnType<typeof supabaseAdmin>
+  store: Day14Store
 ) {
   // payment_intent.succeeded often duplicates checkout.session.completed
   // for Payment Link flows. Log but don't double-process the dossier.
@@ -293,13 +277,13 @@ async function handlePaymentSucceeded(
 
 async function handlePaymentFailed(
   event: Stripe.Event,
-  sb: ReturnType<typeof supabaseAdmin>
+  store: Day14Store
 ) {
   const intent = event.data.object as Stripe.PaymentIntent;
   const email = intent.receipt_email ?? "unknown@unknown";
   const reason = intent.last_payment_error?.message ?? "Unknown failure";
 
-  await sb.from("events").insert({
+  await store.appendEvent({
     kind: "stripe-payment-failed",
     payload: {
       intent_id: intent.id,
@@ -314,7 +298,7 @@ async function handlePaymentFailed(
 
 async function handleRefund(
   event: Stripe.Event,
-  sb: ReturnType<typeof supabaseAdmin>
+  store: Day14Store
 ) {
   const charge = event.data.object as Stripe.Charge;
   const customerEmail = charge.billing_details?.email;
@@ -324,28 +308,19 @@ async function handleRefund(
     return;
   }
 
-  const { data: customer } = await sb
-    .from("customers")
-    .select("id, slug, status")
-    .eq("email", customerEmail)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const customer = await store.findCustomerByEmail(customerEmail);
 
   if (!customer) {
     console.error(`[stripe-webhook] refund for unknown customer: ${customerEmail}`);
     return;
   }
 
-  await sb
-    .from("customers")
-    .update({
+  await store.updateCustomer(customer.id, {
       status: "refunded",
       notes: `Refunded on ${new Date().toISOString()} via Stripe charge ${charge.id}`,
-    })
-    .eq("id", customer.id);
+    });
 
-  await sb.from("events").insert({
+  await store.appendEvent({
     customer_id: customer.id,
     kind: "customer-refunded",
     payload: {
@@ -359,7 +334,7 @@ async function handleRefund(
 
 async function handleSubscriptionCanceled(
   event: Stripe.Event,
-  sb: ReturnType<typeof supabaseAdmin>
+  store: Day14Store
 ) {
   const sub = event.data.object as Stripe.Subscription;
   const customerId = sub.customer as string;
@@ -372,25 +347,16 @@ async function handleSubscriptionCanceled(
   const email = stripeCustomer.email;
   if (!email) return;
 
-  const { data: customer } = await sb
-    .from("customers")
-    .select("id, slug")
-    .eq("email", email)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const customer = await store.findCustomerByEmail(email);
 
   if (!customer) return;
 
-  await sb
-    .from("customers")
-    .update({
+  await store.updateCustomer(customer.id, {
       status: "archived",
       notes: `Subscription canceled on ${new Date().toISOString()}`,
-    })
-    .eq("id", customer.id);
+    });
 
-  await sb.from("events").insert({
+  await store.appendEvent({
     customer_id: customer.id,
     kind: "subscription-canceled",
     payload: { subscription_id: sub.id },

@@ -29,7 +29,7 @@ done
 [ -f "$SHARED/HANDOVER.md" ] && ok "HANDOVER marker present" || warn "no HANDOVER marker (laptop agents may still be running — check!)"
 
 # 3. env keys (names only)
-NEEDED="STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET RESEND_API_KEY ANTHROPIC_API_KEY TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID SUPABASE_SERVICE_ROLE_KEY ADMIN_PASSWORD"
+NEEDED="STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET RESEND_API_KEY ANTHROPIC_API_KEY TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID KV_REST_API_URL KV_REST_API_TOKEN ADMIN_PASSWORD"
 for k in $NEEDED; do
   grep -q "^${k}=" "$STUDIO/.env.local" 2>/dev/null && ok "env: $k" || bad "env: $k missing"
 done
