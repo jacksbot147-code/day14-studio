@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { notFound } from "next/navigation";
-import { SITE } from "@/lib/site";
+import { bookingLink } from "@/lib/site";
 import { decodePreview, tradeContent, titleCasePreview } from "@/lib/preview";
 import { previewMetadata } from "../meta";
 
@@ -57,7 +57,7 @@ export default function ServicesPreviewPage({ params }: { params: Params }) {
           ))}
         </div>
         <div style={{ ...pad, textAlign: "center", marginTop: 44 }}>
-          <a href={SITE.bookingUrl} target="_blank" rel="noopener noreferrer" data-cta="book_preview_services" style={{ display: "inline-block", fontWeight: 600, fontSize: 15, padding: "14px 28px", borderRadius: 12, background: "var(--pv-primary)", color: "var(--pv-on-primary)", textDecoration: "none" }}>
+          <a {...bookingLink()} data-cta="book_preview_services" style={{ display: "inline-block", fontWeight: 600, fontSize: 15, padding: "14px 28px", borderRadius: 12, background: "var(--pv-primary)", color: "var(--pv-on-primary)", textDecoration: "none" }}>
             Book {name} →
           </a>
         </div>

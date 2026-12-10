@@ -3935,7 +3935,23 @@ body:has(.cinematic) {
   .cinematic .cin-pricing,
   .cinematic .cin-footer {
     padding-left: 1rem;
-    padding-right: 1rem;
+  }
+}
+
+/* 44px chat button, 16px off the corner. Column text stays to the left of it. */
+@media (max-width: 640px) {
+  .cinematic .cin-hero,
+  .cinematic .cin-section,
+  .cinematic .cin-pricing,
+  .cinematic .cin-offer,
+  .cinematic .cin-footer,
+  .cinematic .cin-detail,
+  .cinematic .cin-page,
+  .cinematic .cin-close,
+  .cinematic .cin-preview,
+  .cinematic .cin-compare,
+  .cinematic .cin-buildout {
+    padding-right: 4.75rem;
   }
 }
 
