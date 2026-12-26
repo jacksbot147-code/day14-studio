@@ -75,6 +75,18 @@ export function SiteFooter() {
           <div>© {new Date().getFullYear()} {SITE.brand} · {SITE.domain}</div>
           <div>Real platforms. Two weeks. Done.</div>
         </div>
+        <p className="mt-3 text-xs font-mono text-ink-400">
+          A{" "}
+          <a
+            href="https://salt-and-signal.vercel.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition-colors duration-150 hover:text-ink"
+          >
+            Salt & Signal LLC
+          </a>{" "}
+          company
+        </p>
       </div>
     </footer>
   );
